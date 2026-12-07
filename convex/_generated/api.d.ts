@@ -15,7 +15,9 @@ import type {
 } from "convex/server";
 import type * as auth from "../auth.js";
 import type * as folders from "../folders.js";
+import type * as helpers from "../helpers.js";
 import type * as links from "../links.js";
+import type * as sessions from "../sessions.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -28,7 +30,9 @@ import type * as links from "../links.js";
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   folders: typeof folders;
+  helpers: typeof helpers;
   links: typeof links;
+  sessions: typeof sessions;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,
