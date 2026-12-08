@@ -1,6 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import { getSessionUser, requireUser } from "./helpers";
+import { getUserId, requireUserId } from "./helpers";
 
 function cleanKeywords(keywords: string[] | undefined) {
   return Array.from(new Set((keywords ?? []).map((k) => k.trim()).filter(Boolean)));
@@ -17,16 +17,15 @@ function validate(title: string, url: string) {
 
 export const createLink = mutation({
   args: {
-    token: v.string(),
     title: v.string(),
     url: v.string(),
     keywords: v.optional(v.array(v.string())),
     folderId: v.id("folders"),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
+    const userId = await requireUserId(ctx);
     const folder = await ctx.db.get(args.folderId);
-    if (!folder || folder.userId !== user._id) {
+    if (!folder || folder.userId !== userId) {
       throw new Error("Folder not found or unauthorized");
     }
     validate(args.title, args.url);
@@ -37,7 +36,7 @@ export const createLink = mutation({
       url: args.url.trim(),
       keywords: cleanKeywords(args.keywords),
       folderId: args.folderId,
-      userId: user._id,
+      userId: userId,
       createdAt: now,
       updatedAt: now,
     });
@@ -48,7 +47,6 @@ export const createLink = mutation({
 
 export const updateLink = mutation({
   args: {
-    token: v.string(),
     linkId: v.id("links"),
     title: v.string(),
     url: v.string(),
@@ -56,13 +54,13 @@ export const updateLink = mutation({
     folderId: v.id("folders"),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
+    const userId = await requireUserId(ctx);
     const link = await ctx.db.get(args.linkId);
-    if (!link || link.userId !== user._id) {
+    if (!link || link.userId !== userId) {
       throw new Error("Link not found or unauthorized");
     }
     const folder = await ctx.db.get(args.folderId);
-    if (!folder || folder.userId !== user._id) {
+    if (!folder || folder.userId !== userId) {
       throw new Error("Folder not found or unauthorized");
     }
     validate(args.title, args.url);
@@ -81,13 +79,12 @@ export const updateLink = mutation({
 
 export const deleteLink = mutation({
   args: {
-    token: v.string(),
     linkId: v.id("links"),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
+    const userId = await requireUserId(ctx);
     const link = await ctx.db.get(args.linkId);
-    if (!link || link.userId !== user._id) {
+    if (!link || link.userId !== userId) {
       throw new Error("Link not found or unauthorized");
     }
 
@@ -101,13 +98,12 @@ export const deleteLink = mutation({
 
 export const getFolderLinks = query({
   args: {
-    token: v.string(),
     folderId: v.id("folders"),
   },
   handler: async (ctx, args) => {
-    const user = await getSessionUser(ctx, args.token);
+    const userId = await getUserId(ctx);
     const folder = await ctx.db.get(args.folderId);
-    if (!user || !folder || folder.userId !== user._id) {
+    if (!userId || !folder || folder.userId !== userId) {
       return [];
     }
 
@@ -121,18 +117,17 @@ export const getFolderLinks = query({
 
 export const searchLinks = query({
   args: {
-    token: v.string(),
     searchTerm: v.string(),
   },
   handler: async (ctx, args) => {
-    const user = await getSessionUser(ctx, args.token);
-    if (!user || !args.searchTerm.trim()) {
+    const userId = await getUserId(ctx);
+    if (!userId || !args.searchTerm.trim()) {
       return [];
     }
 
     const allLinks = await ctx.db
       .query("links")
-      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
 
     const searchTerm = args.searchTerm.trim().toLowerCase();
@@ -156,14 +151,14 @@ export const searchLinks = query({
 });
 
 export const getAllUserLinks = query({
-  args: { token: v.string() },
-  handler: async (ctx, args) => {
-    const user = await getSessionUser(ctx, args.token);
-    if (!user) return [];
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getUserId(ctx);
+    if (!userId) return [];
 
     const links = await ctx.db
       .query("links")
-      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
     return links.sort((a, b) => b.updatedAt - a.updatedAt);
   },
