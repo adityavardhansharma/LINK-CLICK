@@ -39,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Load token from localStorage on mount
     const storedToken = localStorage.getItem("linkme-token");
     if (storedToken) {
+      // localStorage only exists after hydration, so this can't be a lazy useState initializer.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setToken(storedToken);
     }
     setIsInitialized(true);
