@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echolabs.linkclick.LinkClickApp
+import com.echolabs.linkclick.data.SessionState
 import com.echolabs.linkclick.ui.auth.AuthScreen
 import com.echolabs.linkclick.ui.components.BrandMark
 import com.echolabs.linkclick.ui.library.LibraryHost
@@ -23,7 +24,6 @@ import com.echolabs.linkclick.ui.library.LibraryHost
 @Composable
 fun LinkClickRoot(app: LinkClickApp, sessionVm: SessionViewModel) {
     val session by sessionVm.session.collectAsStateWithLifecycle()
-    val form by sessionVm.form.collectAsStateWithLifecycle()
 
     AnimatedContent(
         targetState = session,
@@ -34,15 +34,9 @@ fun LinkClickRoot(app: LinkClickApp, sessionVm: SessionViewModel) {
     ) { state ->
         when (state) {
             SessionState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { BrandMark() }
-            SessionState.SignedOut -> AuthScreen(
-                form = form,
-                onChange = sessionVm::updateForm,
-                onSubmit = sessionVm::submit,
-                onModeChange = sessionVm::setMode,
-            )
+            SessionState.SignedOut -> AuthScreen()
             is SessionState.SignedIn -> LibraryHost(
                 user = state.user,
-                token = state.token,
                 repository = app.repository,
                 sharedInbox = app.sharedLinkInbox,
                 onSignOut = sessionVm::signOut,

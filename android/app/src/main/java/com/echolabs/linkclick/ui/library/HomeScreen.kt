@@ -230,7 +230,7 @@ private fun Header(user: User, onSignOut: () -> Unit) {
             Wordmark(style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(2.dp))
             Text(
-                "${greeting()}, ${user.username}",
+                "${greeting()}, ${user.name}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -248,7 +248,7 @@ private fun Header(user: User, onSignOut: () -> Unit) {
                     .clickable { menu = true },
             ) {
                 Text(
-                    user.username.take(1).uppercase(),
+                    user.name.take(1).uppercase(),
                     fontFamily = Baskerville,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleLarge,
@@ -257,7 +257,7 @@ private fun Header(user: User, onSignOut: () -> Unit) {
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(user.username, style = MaterialTheme.typography.titleMedium)
+                    Text(user.name, style = MaterialTheme.typography.titleMedium)
                     Text(user.email, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp), color = colors.outlineVariant)

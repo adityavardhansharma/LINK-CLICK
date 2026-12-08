@@ -1,5 +1,8 @@
 package com.echolabs.linkclick
 
+import com.echolabs.linkclick.data.SessionState
+import com.echolabs.linkclick.data.displayName
+import com.echolabs.linkclick.data.sessionState
 import com.echolabs.linkclick.data.userMessage
 import com.echolabs.linkclick.ui.libraryState
 import com.echolabs.linkclick.ui.util.extractUrl
@@ -35,5 +38,21 @@ class LogicTest {
         assertEquals(setOf("l4", "l6"), state.results.map { it.link.id }.toSet())
         assertEquals(9, state.linkCount)
         assertEquals("Design inspiration", state.folders.first().name)
+    }
+
+    @Test fun sessionFollowsClerk() {
+        val user = SampleData.user
+        assertEquals(SessionState.Loading, sessionState(initialized = false, authFlowComplete = true, user = user))
+        assertEquals(SessionState.SignedOut, sessionState(initialized = true, authFlowComplete = false, user = null))
+        // Signed in to Clerk but still finishing session tasks: stay on Clerk's screens.
+        assertEquals(SessionState.SignedOut, sessionState(initialized = true, authFlowComplete = false, user = user))
+        assertEquals(SessionState.SignedIn(user), sessionState(initialized = true, authFlowComplete = true, user = user))
+    }
+
+    @Test fun greetsByBestAvailableName() {
+        assertEquals("Ada Lovelace", displayName("Ada", "Lovelace", "ada", "ada@x.dev"))
+        assertEquals("ada", displayName(null, " ", "ada", "ada@x.dev"))
+        assertEquals("ada.l", displayName(null, null, null, "ada.l@x.dev"))
+        assertEquals("there", displayName(null, null, null, null))
     }
 }

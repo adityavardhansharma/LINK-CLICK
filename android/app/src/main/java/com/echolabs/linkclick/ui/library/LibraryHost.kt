@@ -53,14 +53,13 @@ private data class FolderDialog(val renaming: FolderSummary?)
 @Composable
 fun LibraryHost(
     user: User,
-    token: String,
     repository: LinkRepository,
     sharedInbox: MutableStateFlow<SharedLink?>,
     onSignOut: () -> Unit,
 ) {
     val vm: LibraryViewModel = viewModel(
-        key = "library-$token",
-        factory = viewModelFactory { initializer { LibraryViewModel(repository, token) } },
+        key = "library-${user.id}",
+        factory = viewModelFactory { initializer { LibraryViewModel(repository) } },
     )
     val state by vm.state.collectAsStateWithLifecycle()
     val connected by vm.isConnected.collectAsStateWithLifecycle()

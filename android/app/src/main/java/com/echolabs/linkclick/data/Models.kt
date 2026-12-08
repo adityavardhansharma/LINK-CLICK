@@ -5,17 +5,11 @@ import kotlinx.serialization.Serializable
 
 // Mirrors convex/schema.ts. Convex `v.number()` is float64, so timestamps are Doubles.
 
-@Serializable
+/** The signed-in Clerk user, as the app shows them. Convex keeps no user table. */
 data class User(
-    @SerialName("_id") val id: String,
-    val username: String,
+    val id: String,
+    val name: String,
     val email: String,
-)
-
-@Serializable
-data class AuthResult(
-    val token: String,
-    val userId: String,
 )
 
 @Serializable
