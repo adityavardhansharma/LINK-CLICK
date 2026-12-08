@@ -5,29 +5,22 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Live data and actions backed by the same Convex functions the web app calls.
- * Every call carries the session token; Convex resolves the user from it.
+ * Calls carry no user argument: the Convex client sends the Clerk JWT and the backend reads the user from it.
  */
 interface LinkRepository {
     /** True while the realtime connection to Convex is up. */
     val isConnected: StateFlow<Boolean>
 
-    /** Emits the signed-in user, `null` for an expired/unknown session. Transport errors are not emitted. */
-    fun currentUser(token: String): Flow<User?>
+    fun folders(): Flow<List<Folder>>
+    fun links(): Flow<List<Link>>
 
-    suspend fun login(emailOrUsername: String, password: String): AuthResult
-    suspend fun signup(username: String, email: String, password: String): AuthResult
-    suspend fun logout(token: String)
+    suspend fun createFolder(name: String)
+    suspend fun renameFolder(folderId: String, name: String)
+    suspend fun deleteFolder(folderId: String)
 
-    fun folders(token: String): Flow<List<Folder>>
-    fun links(token: String): Flow<List<Link>>
-
-    suspend fun createFolder(token: String, name: String)
-    suspend fun renameFolder(token: String, folderId: String, name: String)
-    suspend fun deleteFolder(token: String, folderId: String)
-
-    suspend fun createLink(token: String, draft: LinkDraft)
-    suspend fun updateLink(token: String, linkId: String, draft: LinkDraft)
-    suspend fun deleteLink(token: String, linkId: String)
+    suspend fun createLink(draft: LinkDraft)
+    suspend fun updateLink(linkId: String, draft: LinkDraft)
+    suspend fun deleteLink(linkId: String)
 }
 
 data class LinkDraft(

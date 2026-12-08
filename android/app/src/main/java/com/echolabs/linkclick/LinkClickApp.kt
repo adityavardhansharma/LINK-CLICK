@@ -1,10 +1,13 @@
 package com.echolabs.linkclick
 
 import android.app.Application
+import com.clerk.api.Clerk
+import com.echolabs.linkclick.data.ClerkConvexAuthProvider
+import com.echolabs.linkclick.data.ClerkSession
 import com.echolabs.linkclick.data.ConvexLinkRepository
 import com.echolabs.linkclick.data.LinkRepository
-import com.echolabs.linkclick.data.SessionStore
-import dev.convex.android.ConvexClient
+import com.echolabs.linkclick.ui.theme.clerkTheme
+import dev.convex.android.ConvexClientWithAuth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,12 +17,22 @@ class LinkClickApp : Application() {
 
     val isConfigured: Boolean get() = BuildConfig.CONVEX_URL.startsWith("https://")
 
-    // One client for the process lifetime, as Convex recommends. Lazy so nothing native loads before it's needed.
-    val repository: LinkRepository by lazy {
-        ConvexLinkRepository(ConvexClient(BuildConfig.CONVEX_URL), appScope)
+    override fun onCreate() {
+        super.onCreate()
+        // Key from res/values/clerk.xml, written by `npx clerk init --framework android`.
+        Clerk.initialize(this, getString(R.string.clerk_publishable_key), theme = clerkTheme)
     }
 
-    val sessionStore: SessionStore by lazy { SessionStore(this) }
+    // One client for the process lifetime, as Convex recommends. Lazy so nothing native loads before it's needed.
+    private val convex: ConvexClientWithAuth<String> by lazy {
+        ConvexClientWithAuth(BuildConfig.CONVEX_URL, ClerkConvexAuthProvider())
+    }
+
+    val session: ClerkSession by lazy { ClerkSession(convex, this, appScope) }
+
+    val repository: LinkRepository by lazy {
+        ConvexLinkRepository(convex, session.convexAuthenticated, appScope)
+    }
 
     /** A URL shared into the app from another app, waiting to be saved. */
     val sharedLinkInbox = MutableStateFlow<SharedLink?>(null)

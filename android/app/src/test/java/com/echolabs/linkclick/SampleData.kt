@@ -8,7 +8,7 @@ object SampleData {
     private val now = System.currentTimeMillis().toDouble()
     private const val H = 3_600_000.0
 
-    val user = User("u1", "aditya", "aditya@echolabs.dev")
+    val user = User("user_2abc", "aditya", "aditya@echolabs.dev")
 
     val folders = listOf(
         Folder("f1", name = "Design inspiration", userId = "u1", createdAt = now - 900 * H, updatedAt = now - 2 * H),

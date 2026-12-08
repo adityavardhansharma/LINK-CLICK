@@ -7,10 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import com.echolabs.linkclick.ui.AuthFormState
-import com.echolabs.linkclick.ui.AuthMode
 import com.echolabs.linkclick.ui.LibraryState
-import com.echolabs.linkclick.ui.auth.AuthScreen
 import com.echolabs.linkclick.ui.components.LocalFaviconsEnabled
 import com.echolabs.linkclick.ui.libraryState
 import com.echolabs.linkclick.ui.library.FolderScreen
@@ -27,6 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+// The sign-in screen is Clerk's AuthView, which needs a live Clerk instance, so it is not captured here.
 class ScreenshotTest {
     private val library = libraryState(SampleData.folders, SampleData.links)
 
@@ -38,17 +36,6 @@ class ScreenshotTest {
                 }
             }
         }
-
-    @Test fun signIn() = shot("01_sign_in") {
-        AuthScreen(AuthFormState(identifier = "aditya"), {}, {}, {})
-    }
-
-    @Test fun signUpError() = shot("02_sign_up_error") {
-        AuthScreen(
-            AuthFormState(mode = AuthMode.SignUp, username = "aditya", email = "aditya@echolabs.dev", password = "secret", error = "Username already exists"),
-            {}, {}, {},
-        )
-    }
 
     @Test fun home() = shot("03_home") {
         HomeScreen(SampleData.user, library, connected = true, actions = LibraryActions())

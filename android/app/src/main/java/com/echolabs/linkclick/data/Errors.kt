@@ -3,8 +3,8 @@ package com.echolabs.linkclick.data
 private val uncaughtError = Regex("""Uncaught Error: (.+?)(?:\s+at\s|\n|$)""")
 
 /**
- * Convex reports `throw new Error("Invalid credentials")` as
- * "[CONVEX M(auth:login)] [Request ID: …] Server Error\nUncaught Error: Invalid credentials\n    at handler …".
+ * Convex reports `throw new Error("Folder with this name already exists")` as
+ * "[CONVEX M(folders:createFolder)] [Request ID: …] Server Error\nUncaught Error: Folder with this name already exists\n    at handler …".
  * Pull out the human sentence the backend wrote.
  */
 fun Throwable.userMessage(fallback: String = "Something went wrong. Check your connection and try again."): String {

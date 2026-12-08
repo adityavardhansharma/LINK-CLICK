@@ -9,8 +9,8 @@ import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.echolabs.linkclick.data.SessionState
 import com.echolabs.linkclick.ui.LinkClickRoot
-import com.echolabs.linkclick.ui.SessionState
 import com.echolabs.linkclick.ui.SessionViewModel
 import com.echolabs.linkclick.ui.theme.LinkClickTheme
 import com.echolabs.linkclick.ui.util.extractUrl
@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as LinkClickApp
 
     private val sessionVm: SessionViewModel by viewModels {
-        viewModelFactory { initializer { SessionViewModel(app.repository, app.sessionStore) } }
+        viewModelFactory { initializer { SessionViewModel(app.session) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

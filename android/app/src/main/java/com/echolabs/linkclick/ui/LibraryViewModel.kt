@@ -48,7 +48,6 @@ data class LibraryState(
  */
 class LibraryViewModel(
     private val repository: LinkRepository,
-    private val token: String,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -61,8 +60,8 @@ class LibraryViewModel(
     private val links = MutableStateFlow<List<Link>?>(null)
 
     init {
-        viewModelScope.launch { repository.folders(token).collect { folders.value = it } }
-        viewModelScope.launch { repository.links(token).collect { links.value = it } }
+        viewModelScope.launch { repository.folders().collect { folders.value = it } }
+        viewModelScope.launch { repository.links().collect { links.value = it } }
     }
 
     val state: StateFlow<LibraryState> = combine(folders, links, query) { folders, links, query ->
@@ -74,22 +73,22 @@ class LibraryViewModel(
     }
 
     suspend fun createFolder(name: String): Result<Unit> =
-        attempt { repository.createFolder(token, name.trim()) }
+        attempt { repository.createFolder(name.trim()) }
 
     suspend fun renameFolder(folderId: String, name: String): Result<Unit> =
-        attempt { repository.renameFolder(token, folderId, name.trim()) }
+        attempt { repository.renameFolder(folderId, name.trim()) }
 
     fun deleteFolder(folder: FolderSummary) = fireAndReport("Deleted “${folder.name}”") {
-        repository.deleteFolder(token, folder.id)
+        repository.deleteFolder(folder.id)
     }
 
     suspend fun saveLink(editingId: String?, draft: LinkDraft): Result<Unit> = attempt {
-        if (editingId == null) repository.createLink(token, draft)
-        else repository.updateLink(token, editingId, draft)
+        if (editingId == null) repository.createLink(draft)
+        else repository.updateLink(editingId, draft)
     }
 
     fun deleteLink(link: Link) = fireAndReport("Link deleted") {
-        repository.deleteLink(token, link.id)
+        repository.deleteLink(link.id)
     }
 
     fun notify(message: String) {
