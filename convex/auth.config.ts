@@ -1,5 +1,3 @@
-import type { AuthConfig } from "convex/server";
-
 // Convex verifies the JWTs Clerk issues from its "convex" JWT template.
 // CLERK_JWT_ISSUER_DOMAIN is the Clerk Frontend API URL, set per deployment
 // with `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-app>.clerk.accounts.dev`.
@@ -10,4 +8,4 @@ export default {
       applicationID: "convex",
     },
   ],
-} satisfies AuthConfig;
+};
