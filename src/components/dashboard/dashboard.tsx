@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
+import { useClerk, useUser } from "@clerk/nextjs";
 import { api } from "../../../convex/_generated/api";
-import { useAuth } from "@/lib/auth-context";
 import { Search, Plus, Folder, LogOut, Link as LinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,10 @@ import { CreateLinkDialog } from "./create-link-dialog";
 import { Id } from "../../../convex/_generated/dataModel";
 
 export function Dashboard() {
-  const { user, token, logout } = useAuth();
+  const { user } = useUser();
+  const { signOut } = useClerk();
+  const displayName =
+    user?.username || user?.firstName || user?.primaryEmailAddress?.emailAddress || "";
   const [searchTerm, setSearchTerm] = useState("");
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showCreateLink, setShowCreateLink] = useState(false);
@@ -23,14 +26,14 @@ export function Dashboard() {
   // Fetch user's folders
   const folders = useQuery(
     api.folders.getUserFolders,
-    user && token ? { token } : "skip"
+    {}
   );
 
   // Search results
   const searchResults = useQuery(
     api.links.searchLinks,
-    user && token && searchTerm.trim() 
-      ? { token, searchTerm: searchTerm.trim() }
+    searchTerm.trim()
+      ? { searchTerm: searchTerm.trim() }
       : "skip"
   );
 
@@ -38,13 +41,10 @@ export function Dashboard() {
   const deleteFolder = useMutation(api.folders.deleteFolder);
 
   const handleDeleteFolder = async (folderId: string) => {
-    if (!user || !token) return;
-    
     if (confirm("Are you sure you want to delete this folder? All links in this folder will also be deleted.")) {
       try {
         await deleteFolder({
           folderId: folderId as Id<"folders">,
-          token,
         });
       } catch (error) {
         console.error("Failed to delete folder:", error);
@@ -54,12 +54,8 @@ export function Dashboard() {
   };
 
   const handleLogout = async () => {
-    await logout();
+    await signOut();
   };
-
-  if (!user || !token) {
-    return null;
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20">
@@ -88,7 +84,7 @@ export function Dashboard() {
                       <span className="text-foreground/80 ml-0.5">CLICK</span>
                     </h1>
                     <p className="text-xs font-medium text-muted-foreground/80">
-                      {user.username}
+                      {displayName}
                     </p>
                   </div>
                 </div>
@@ -131,7 +127,7 @@ export function Dashboard() {
                       <span className="text-foreground/80 ml-1">CLICK</span>
                     </h1>
                     <p className="text-sm font-medium text-muted-foreground/80">
-                      Welcome back, <span className="text-foreground font-semibold">{user.username}</span>
+                      Welcome back, <span className="text-foreground font-semibold">{displayName}</span>
                     </p>
                   </div>
                 </div>

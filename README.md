@@ -4,7 +4,7 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 
 ## Features
 
-- 🔐 **Mock Authentication** - Simple username/email + password signup and login
+- 🔐 **Clerk Authentication** - Sign in with Clerk; Convex verifies Clerk-issued JWTs
 - 📁 **Folder Organization** - Create folders to organize your links
 - 🔗 **Link Management** - Add links with titles, URLs, and keywords
 - 🔍 **Global Search** - Search across all links by title, URL, or keywords with live updates
@@ -15,6 +15,7 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 
 - **Framework**: Next.js 15 with App Router
 - **Database**: Convex (serverless database)
+- **Auth**: Clerk (`convex` JWT template, verified by `convex/auth.config.ts`)
 - **Styling**: Tailwind CSS
 - **Icons**: Lucide React
 - **Fonts**: Libre Baskerville, Lora, IBM Plex Mono
@@ -52,18 +53,28 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 
 ### Environment Variables
 
-The application needs one environment variable:
+`.env.local` for the website:
 
 ```env
 NEXT_PUBLIC_CONVEX_URL=your_convex_deployment_url
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
+CLERK_SECRET_KEY=sk_...
 ```
 
-This is automatically created when you run `npx convex dev`.
+Pull the Clerk keys with `npx clerk env pull` (the project is linked with `npx clerk link`).
+
+On the Convex deployment, set the Clerk issuer (the Frontend API URL) so Convex can verify Clerk's JWTs:
+
+```bash
+npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-app>.clerk.accounts.dev
+```
+
+The Clerk instance needs a JWT template named `convex` with `"aud": "convex"`.
 
 ## Usage
 
 ### Getting Started
-1. **Sign Up**: Create an account with username, email, and password
+1. **Sign Up**: Create an account through Clerk
 2. **Create Folders**: Organize your links into folders
 3. **Add Links**: Add links with titles, URLs, and optional keywords
 4. **Search**: Use the global search to find links across all folders
@@ -74,7 +85,6 @@ This is automatically created when you run `npx convex dev`.
 - **Folder Management**: Click on folders to view their contents
 - **Live Search**: Search updates as you type
 - **Mobile Optimized**: Responsive design that works great on mobile
-- **Persistent Sessions**: Stay logged in until you explicitly log out
 - **Visual Feedback**: Beautiful hover effects and animations
 
 ## Design
@@ -89,12 +99,10 @@ The application features a **liquid glass** design inspired by Apple's iOS 26 de
 
 ## Database Schema
 
-The application uses four main tables:
+Users live in Clerk. Convex has two tables, each owned by the Clerk user's `tokenIdentifier`:
 
-- **Users**: Username, email, password (base64 encoded for demo)
-- **Folders**: Name, user association, timestamps
-- **Links**: Title, URL, keywords, folder association
-- **Sessions**: Token-based authentication with expiration
+- **Folders**: Name, owner, timestamps
+- **Links**: Title, URL, keywords, folder, owner
 
 ## Development
 
@@ -104,11 +112,11 @@ The application uses four main tables:
 src/
 ├── app/                 # Next.js app router
 ├── components/
-│   ├── auth/           # Authentication components
 │   ├── dashboard/      # Main app components
-│   ├── providers/      # Context providers
+│   ├── providers/      # Clerk + Convex providers
 │   └── ui/            # Reusable UI components
-├── lib/               # Utilities and context
+├── lib/               # Utilities
+├── proxy.ts           # Clerk middleware
 convex/               # Database schema and functions
 ```
 

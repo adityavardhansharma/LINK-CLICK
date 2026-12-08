@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Libre_Baskerville, Lora, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexProvider } from "@/components/providers/convex-provider";
 
 const libreBaskerville = Libre_Baskerville({
@@ -81,9 +82,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`min-h-screen bg-background text-foreground antialiased ${libreBaskerville.variable} ${lora.variable} ${ibmPlexMono.variable}`}>
-        <ConvexProvider>
-          {children}
-        </ConvexProvider>
+        <ClerkProvider>
+          <ConvexProvider>
+            {children}
+          </ConvexProvider>
+        </ClerkProvider>
       </body>
     </html>
   );
