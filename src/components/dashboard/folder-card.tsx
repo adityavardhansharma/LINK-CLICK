@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Id } from "../../../convex/_generated/dataModel";
+import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Folder, MoreVertical, Link as LinkIcon, Trash2 } from "lucide-react";
 import { FolderView } from "./folder-view";
@@ -24,10 +25,11 @@ export function FolderCard({ folder, onDelete }: FolderCardProps) {
   const [showDropdown, setShowDropdown] = useState(false);
   
   // Get link count for this folder
-  const links = useQuery(api.links.getFolderLinks, {
-    folderId: folder._id as Id<"folders">,
-    userId: folder.userId as Id<"users">,
-  });
+  const { token } = useAuth();
+  const links = useQuery(
+    api.links.getFolderLinks,
+    token ? { folderId: folder._id as Id<"folders">, token } : "skip"
+  );
 
   const linkCount = links?.length || 0;
 

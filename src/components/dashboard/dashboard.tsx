@@ -15,7 +15,7 @@ import { CreateLinkDialog } from "./create-link-dialog";
 import { Id } from "../../../convex/_generated/dataModel";
 
 export function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showCreateLink, setShowCreateLink] = useState(false);
@@ -23,14 +23,14 @@ export function Dashboard() {
   // Fetch user's folders
   const folders = useQuery(
     api.folders.getUserFolders,
-    user ? { userId: user._id } : "skip"
+    user && token ? { token } : "skip"
   );
 
   // Search results
   const searchResults = useQuery(
     api.links.searchLinks,
-    user && searchTerm.trim() 
-      ? { userId: user._id, searchTerm: searchTerm.trim() }
+    user && token && searchTerm.trim() 
+      ? { token, searchTerm: searchTerm.trim() }
       : "skip"
   );
 
@@ -38,13 +38,13 @@ export function Dashboard() {
   const deleteFolder = useMutation(api.folders.deleteFolder);
 
   const handleDeleteFolder = async (folderId: string) => {
-    if (!user) return;
+    if (!user || !token) return;
     
     if (confirm("Are you sure you want to delete this folder? All links in this folder will also be deleted.")) {
       try {
         await deleteFolder({
           folderId: folderId as Id<"folders">,
-          userId: user._id,
+          token,
         });
       } catch (error) {
         console.error("Failed to delete folder:", error);
@@ -57,7 +57,7 @@ export function Dashboard() {
     await logout();
   };
 
-  if (!user) {
+  if (!user || !token) {
     return null;
   }
 

@@ -15,7 +15,7 @@ interface CreateFolderDialogProps {
 }
 
 export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogProps) {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -24,7 +24,7 @@ export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogPro
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !name.trim()) return;
+    if (!user || !token || !name.trim()) return;
 
     setError("");
     setLoading(true);
@@ -32,7 +32,7 @@ export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogPro
     try {
       await createFolder({
         name: name.trim(),
-        userId: user._id,
+        token,
       });
       
       setName("");

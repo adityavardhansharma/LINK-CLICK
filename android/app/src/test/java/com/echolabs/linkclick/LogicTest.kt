@@ -1,0 +1,39 @@
+package com.echolabs.linkclick
+
+import com.echolabs.linkclick.data.userMessage
+import com.echolabs.linkclick.ui.libraryState
+import com.echolabs.linkclick.ui.util.extractUrl
+import com.echolabs.linkclick.ui.util.normalizeUrl
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class LogicTest {
+    @Test fun normalizesUrls() {
+        assertEquals("https://github.com", normalizeUrl(" github.com "))
+        assertEquals("http://example.com/a?b=1", normalizeUrl("http://example.com/a?b=1"))
+        assertNull(normalizeUrl("not a url"))
+        assertNull(normalizeUrl("https://nodot"))
+    }
+
+    @Test fun extractsSharedUrl() {
+        assertEquals("https://x.com/post/1", extractUrl("Look at this https://x.com/post/1."))
+    }
+
+    @Test fun cleansConvexErrors() {
+        val raw = "[CONVEX M(folders:createFolder)] [Request ID: abc] Server Error\nUncaught Error: Folder with this name already exists\n    at handler (../convex/folders.ts:18:10)"
+        assertEquals("Folder with this name already exists", RuntimeException(raw).userMessage())
+    }
+
+    @Test fun searchMatchesLikeTheServer() {
+        val state = libraryState(SampleData.folders, SampleData.links, "KOTLIN")
+        assertEquals(setOf("l4", "l6"), state.results.map { it.link.id }.toSet())
+        assertEquals(9, state.linkCount)
+        assertEquals("Design inspiration", state.folders.first().name)
+    }
+}

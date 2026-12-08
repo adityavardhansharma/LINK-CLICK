@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useAction, useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 
@@ -26,12 +26,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  const loginMutation = useMutation(api.auth.login);
-  const signupMutation = useMutation(api.auth.signup);
-  const logoutMutation = useMutation(api.auth.logout);
+  const loginMutation = useAction(api.auth.login);
+  const signupMutation = useAction(api.auth.signup);
+  const logoutMutation = useMutation(api.sessions.logout);
 
   const user = useQuery(
-    api.auth.getCurrentUser,
+    api.sessions.getCurrentUser,
     token ? { token } : "skip"
   );
 
@@ -39,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Load token from localStorage on mount
     const storedToken = localStorage.getItem("linkme-token");
     if (storedToken) {
+      // localStorage only exists after hydration, so this can't be a lazy useState initializer.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setToken(storedToken);
     }
     setIsInitialized(true);

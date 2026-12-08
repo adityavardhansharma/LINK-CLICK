@@ -18,7 +18,7 @@ interface CreateLinkDialogProps {
 }
 
 export function CreateLinkDialog({ open, onOpenChange, defaultFolderId }: CreateLinkDialogProps) {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [formData, setFormData] = useState({
     title: "",
     url: "",
@@ -34,12 +34,12 @@ export function CreateLinkDialog({ open, onOpenChange, defaultFolderId }: Create
   // Get user's folders for selection
   const folders = useQuery(
     api.folders.getUserFolders,
-    user ? { userId: user._id } : "skip"
+    user && token ? { token } : "skip"
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !formData.title.trim() || !formData.url.trim() || !formData.folderId) return;
+    if (!user || !token || !formData.title.trim() || !formData.url.trim() || !formData.folderId) return;
 
     if (!isValidUrl(formData.url)) {
       setError("Please enter a valid URL");
@@ -55,7 +55,7 @@ export function CreateLinkDialog({ open, onOpenChange, defaultFolderId }: Create
         url: formData.url.trim(),
         keywords: keywords.length > 0 ? keywords : undefined,
         folderId: formData.folderId as Id<"folders">,
-        userId: user._id,
+        token,
       });
       
       // Reset form

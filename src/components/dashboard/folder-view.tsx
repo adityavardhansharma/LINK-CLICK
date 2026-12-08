@@ -16,7 +16,7 @@ interface FolderViewProps {
 }
 
 export function FolderView({ folderId, onBack }: FolderViewProps) {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [showCreateLink, setShowCreateLink] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -24,7 +24,7 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
   // Get folder with its links
   const folderWithLinks = useQuery(
     api.folders.getFolderWithLinks,
-    user ? { folderId, userId: user._id } : "skip"
+    user && token ? { folderId, token } : "skip"
   );
 
   // Delete link mutation
@@ -41,13 +41,13 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
   };
 
   const handleDeleteLink = async (linkId: string) => {
-    if (!user) return;
+    if (!user || !token) return;
     
     if (confirm("Are you sure you want to delete this link?")) {
       try {
         await deleteLink({
           linkId: linkId as Id<"links">,
-          userId: user._id,
+          token,
         });
         setOpenDropdownId(null);
       } catch (error) {
