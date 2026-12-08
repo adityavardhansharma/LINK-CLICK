@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Plus, Copy, ExternalLink, MoreVertical, Trash2, Link as LinkIcon, Folder } from "lucide-react";
 import { copyToClipboard, formatDate } from "@/lib/utils";
@@ -16,7 +15,6 @@ interface FolderViewProps {
 }
 
 export function FolderView({ folderId, onBack }: FolderViewProps) {
-  const { user, token } = useAuth();
   const [showCreateLink, setShowCreateLink] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -24,7 +22,7 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
   // Get folder with its links
   const folderWithLinks = useQuery(
     api.folders.getFolderWithLinks,
-    user && token ? { folderId, token } : "skip"
+    { folderId }
   );
 
   // Delete link mutation
@@ -41,13 +39,11 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
   };
 
   const handleDeleteLink = async (linkId: string) => {
-    if (!user || !token) return;
     
     if (confirm("Are you sure you want to delete this link?")) {
       try {
         await deleteLink({
           linkId: linkId as Id<"links">,
-          token,
         });
         setOpenDropdownId(null);
       } catch (error) {

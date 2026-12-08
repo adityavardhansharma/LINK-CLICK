@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import { useAuth } from "@/lib/auth-context";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,6 @@ interface CreateFolderDialogProps {
 }
 
 export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogProps) {
-  const { user, token } = useAuth();
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -24,7 +22,7 @@ export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogPro
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !token || !name.trim()) return;
+    if (!name.trim()) return;
 
     setError("");
     setLoading(true);
@@ -32,7 +30,6 @@ export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogPro
     try {
       await createFolder({
         name: name.trim(),
-        token,
       });
       
       setName("");
