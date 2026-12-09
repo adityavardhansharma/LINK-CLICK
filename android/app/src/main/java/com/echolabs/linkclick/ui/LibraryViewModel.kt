@@ -126,10 +126,11 @@ fun libraryState(folders: List<Folder>, links: List<Link>, query: String = ""): 
     )
 }
 
-/** Same rules as links:searchLinks: case-insensitive substring of title, URL or any keyword. */
+/** Same rules as links:searchLinks: case-insensitive substring of title, URL, file name or any keyword. */
 fun Link.matches(term: String): Boolean {
     val t = term.lowercase()
     return title.lowercase().contains(t) ||
         url.lowercase().contains(t) ||
+        fileName?.lowercase()?.contains(t) == true ||
         keywords.any { it.lowercase().contains(t) }
 }

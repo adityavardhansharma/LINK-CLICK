@@ -45,11 +45,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.echolabs.linkclick.data.Link
-import com.echolabs.linkclick.ui.components.Favicon
+import com.echolabs.linkclick.ui.components.LinkIcon
 import com.echolabs.linkclick.ui.components.KeywordChip
 import com.echolabs.linkclick.ui.components.highlight
 import com.echolabs.linkclick.ui.theme.folderTint
 import com.echolabs.linkclick.ui.util.displayUrl
+import com.echolabs.linkclick.ui.util.fileDetails
 import com.echolabs.linkclick.ui.util.hostOf
 import com.echolabs.linkclick.ui.util.relativeTime
 
@@ -77,7 +78,7 @@ fun LinkRow(
                 .combinedClickable(onClick = onOpen, onLongClick = onMore)
                 .padding(start = 14.dp, top = 14.dp, bottom = 14.dp, end = 4.dp),
         ) {
-            Favicon(link.url, size = 46.dp)
+            LinkIcon(link, size = 46.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 if (folderName != null) {
@@ -96,7 +97,7 @@ fun LinkRow(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    highlight(displayUrl(link.url), query),
+                    highlight(if (link.isFile) fileDetails(link) else displayUrl(link.url), query),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -136,7 +137,7 @@ fun RecentLinkCard(link: Link, folderName: String, onOpen: () -> Unit, onLongPre
         @OptIn(ExperimentalFoundationApi::class)
         Column(Modifier.combinedClickable(onClick = onOpen, onLongClick = onLongPress).padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Favicon(link.url, size = 36.dp)
+                LinkIcon(link, size = 36.dp)
                 Spacer(Modifier.weight(1f))
                 Text(relativeTime(link.createdAt), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             }
@@ -144,7 +145,7 @@ fun RecentLinkCard(link: Link, folderName: String, onOpen: () -> Unit, onLongPre
             Text(link.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, minLines = 2)
             Spacer(Modifier.height(6.dp))
             Text(
-                hostOf(link.url),
+                if (link.isFile) fileDetails(link) else hostOf(link.url),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -181,12 +182,12 @@ fun LinkActionsSheet(
     ) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 24.dp)) {
-                Favicon(link.url, size = 52.dp)
+                LinkIcon(link, size = 52.dp)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(link.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
-                        "${hostOf(link.url)}  ·  $folderName",
+                        "${if (link.isFile) fileDetails(link) else hostOf(link.url)}  ·  $folderName",
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,

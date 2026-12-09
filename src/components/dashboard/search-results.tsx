@@ -5,12 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Copy, ExternalLink, Folder, Search } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
 import { useState } from "react";
+import { ItemIcon } from "./item-icon";
 
 interface SearchResult {
   _id: string;
   title: string;
   url: string;
   keywords?: string[];
+  kind?: "link" | "file";
+  fileName?: string;
+  fileType?: string;
   folderName: string;
   updatedAt: number;
 }
@@ -88,12 +92,15 @@ export function SearchResults({ results, searchTerm }: SearchResultsProps) {
                     </span>
                   </div>
                   
-                  <h3 className="font-medium text-lg mb-1">
-                    {highlightSearchTerm(result.title, searchTerm)}
-                  </h3>
+                  <div className="flex items-center gap-3 mb-1">
+                    <ItemIcon item={result} size="md" />
+                    <h3 className="font-medium text-lg min-w-0 break-words">
+                      {highlightSearchTerm(result.title, searchTerm)}
+                    </h3>
+                  </div>
                   
                   <p className="text-sm text-muted-foreground break-all mb-2">
-                    {highlightSearchTerm(result.url, searchTerm)}
+                    {highlightSearchTerm(result.kind === "file" ? result.fileName ?? result.url : result.url, searchTerm)}
                   </p>
                   
                   {result.keywords && result.keywords.length > 0 && (

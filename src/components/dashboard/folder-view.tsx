@@ -5,8 +5,9 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Plus, Copy, ExternalLink, MoreVertical, Trash2, Link as LinkIcon, Folder } from "lucide-react";
-import { copyToClipboard, formatDate } from "@/lib/utils";
+import { copyToClipboard, formatBytes, formatDate } from "@/lib/utils";
 import { CreateLinkDialog } from "./create-link-dialog";
+import { ItemIcon } from "./item-icon";
 import { Id } from "../../../convex/_generated/dataModel";
 
 interface FolderViewProps {
@@ -188,13 +189,19 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
               key={link._id}
               className="flex items-center gap-3 p-3 bg-card hover:bg-secondary/50 rounded-lg group border border-border/40 hover:border-border transition-all"
             >
-              {/* Link Icon */}
-              <LinkIcon className="h-4 w-4 text-primary flex-shrink-0" />
+              {/* Favicon or file-type icon */}
+              <ItemIcon item={link} />
               
               {/* Link Content */}
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-sm truncate">{link.title}</div>
-                <div className="text-xs text-muted-foreground truncate">{link.url}</div>
+                <div className="text-xs text-muted-foreground truncate">
+                  {link.kind === "file"
+                    ? [link.fileName, link.fileSize !== undefined ? formatBytes(link.fileSize) : null]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : link.url}
+                </div>
                 {link.keywords && link.keywords.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {link.keywords.slice(0, 3).map((keyword, index) => (
@@ -219,7 +226,8 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
                   size="sm"
                   onClick={() => handleCopy(link.url, link._id)}
                   className="h-8 w-8 p-0 hover:bg-secondary/50 rounded-lg"
-                  title="Copy URL"
+                  title={link.kind === "file" ? "Copy file link" : "Copy URL"}
+                  aria-label={link.kind === "file" ? "Copy file link" : "Copy URL"}
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
@@ -229,7 +237,8 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
                   size="sm"
                   onClick={() => window.open(link.url, '_blank')}
                   className="h-8 w-8 p-0 hover:bg-secondary/50 rounded-lg"
-                  title="Open link"
+                  title={link.kind === "file" ? "Open file" : "Open link"}
+                  aria-label={link.kind === "file" ? "Open file" : "Open link"}
                 >
                   <ExternalLink className="h-4 w-4" />
                 </Button>

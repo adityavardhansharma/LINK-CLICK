@@ -6,7 +6,8 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 
 - 🔐 **Clerk Authentication** - Sign in with Clerk; Convex verifies Clerk-issued JWTs
 - 📁 **Folder Organization** - Create folders to organize your links
-- 🔗 **Link Management** - Add links with titles, URLs, and keywords
+- 🔗 **Link Management** - Add links with titles, URLs, and keywords; each shows its site's favicon
+- 📎 **File Uploads** - Upload any file (images, PDFs, Word documents, ...) through UploadThing and keep it as a copyable link, shown with a file-type icon
 - 🔍 **Global Search** - Search across all links by title, URL, or keywords with live updates
 - 📋 **Copy URLs** - Easy one-click URL copying
 - 🏷️ **Keywords** - Tag your links for better organization
@@ -59,6 +60,7 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 NEXT_PUBLIC_CONVEX_URL=your_convex_deployment_url
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
 CLERK_SECRET_KEY=sk_...
+UPLOADTHING_TOKEN=...
 ```
 
 Pull the Clerk keys with `npx clerk env pull` (the project is linked with `npx clerk link`).
@@ -70,6 +72,14 @@ npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-app>.clerk.accounts.dev
 ```
 
 The Clerk instance needs a JWT template named `convex` with `"aud": "convex"`.
+
+File uploads use [UploadThing](https://uploadthing.com). Copy the app's token from the UploadThing
+dashboard (API Keys) into `.env.local` as `UPLOADTHING_TOKEN` (and into the Vercel project). Set the
+same token on the Convex deployment so deleting a file item also deletes the stored file:
+
+```bash
+npx convex env set UPLOADTHING_TOKEN <token>
+```
 
 ## Usage
 

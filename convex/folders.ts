@@ -1,4 +1,5 @@
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { getUserId, requireUserId } from "./helpers";
 
@@ -87,6 +88,11 @@ export const deleteFolder = mutation({
       await ctx.db.delete(link._id);
     }
     await ctx.db.delete(args.folderId);
+
+    const fileKeys = links.flatMap((link) => (link.fileKey ? [link.fileKey] : []));
+    if (fileKeys.length > 0) {
+      await ctx.scheduler.runAfter(0, internal.files.deleteUploadedFiles, { fileKeys });
+    }
   },
 });
 

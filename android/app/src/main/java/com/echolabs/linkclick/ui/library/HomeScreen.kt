@@ -76,7 +76,7 @@ import com.echolabs.linkclick.data.User
 import com.echolabs.linkclick.ui.FolderSummary
 import com.echolabs.linkclick.ui.LibraryState
 import com.echolabs.linkclick.ui.components.EmptyState
-import com.echolabs.linkclick.ui.components.Favicon
+import com.echolabs.linkclick.ui.components.LinkIcon
 import com.echolabs.linkclick.ui.components.Overline
 import com.echolabs.linkclick.ui.components.PrimaryButton
 import com.echolabs.linkclick.ui.components.SearchField
@@ -389,13 +389,13 @@ fun FolderCard(folder: FolderSummary, onClick: () -> Unit, onRename: () -> Unit,
 
 @Composable
 private fun FaviconStack(folder: FolderSummary) {
-    val links = folder.links.distinctBy { it.url.substringAfter("://").substringBefore('/') }.take(4)
+    val links = folder.links.distinctBy { if (it.isFile) it.id else it.url.substringAfter("://").substringBefore('/') }.take(4)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(28.dp)) {
         if (links.isEmpty()) {
             Text("Empty", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
         }
         links.forEachIndexed { i, link ->
-            Favicon(link.url, size = 28.dp, modifier = Modifier.offset(x = (-8 * i).dp))
+            LinkIcon(link, size = 28.dp, modifier = Modifier.offset(x = (-8 * i).dp))
         }
         if (folder.linkCount > links.size && links.isNotEmpty()) {
             Text(

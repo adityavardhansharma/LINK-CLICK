@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as files from "../files.js";
 import type * as folders from "../folders.js";
 import type * as helpers from "../helpers.js";
 import type * as links from "../links.js";
@@ -19,6 +20,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  files: typeof files;
   folders: typeof folders;
   helpers: typeof helpers;
   links: typeof links;

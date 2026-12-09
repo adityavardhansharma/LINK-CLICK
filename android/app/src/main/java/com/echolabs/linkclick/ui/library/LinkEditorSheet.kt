@@ -102,7 +102,9 @@ fun LinkEditorSheet(
 
     fun save() {
         commitKeyword()
-        val normalized = normalizeUrl(url)
+        // An uploaded file keeps its UploadThing URL; only its title, folder and keywords are editable.
+        val fileItem = editing?.takeIf { it.isFile }
+        val normalized = if (fileItem != null) fileItem.url else normalizeUrl(url)
         when {
             normalized == null -> error = "Enter a valid URL, like example.com"
             folderId == null -> error = "Choose a folder"
@@ -110,7 +112,7 @@ fun LinkEditorSheet(
                 saving = true
                 error = null
                 val draft = LinkDraft(
-                    title = title.trim().ifEmpty { hostOf(normalized) },
+                    title = title.trim().ifEmpty { fileItem?.fileName ?: hostOf(normalized) },
                     url = normalized,
                     folderId = folderId!!,
                     keywords = keywords.toList(),
@@ -150,7 +152,7 @@ fun LinkEditorSheet(
                 )
             }
 
-            LcTextField(
+            if (editing?.isFile != true) LcTextField(
                 value = url,
                 onValueChange = { url = it; error = null },
                 label = "URL",
@@ -169,7 +171,7 @@ fun LinkEditorSheet(
                 value = title,
                 onValueChange = { title = it; error = null },
                 label = "Title",
-                placeholder = "Leave empty to use the site name",
+                placeholder = if (editing?.isFile == true) "Leave empty to use the file name" else "Leave empty to use the site name",
                 leadingIcon = Icons.Rounded.Title,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
             )
