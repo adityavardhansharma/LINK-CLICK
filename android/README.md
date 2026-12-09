@@ -1,6 +1,6 @@
 # LINK CLICK for Android
 
-Native Kotlin + Jetpack Compose app with the same features as the web app: Clerk sign-in, folders, links with keywords, search, plus Android extras (share-to-save from any app, copy/share/open in Custom Tabs, dark theme).
+Native Kotlin + Jetpack Compose app with the same features as the web app: Clerk sign-in, folders, links and uploaded files with keywords, search, plus Android extras (share-to-save from any app, copy/share/open in Custom Tabs, dark theme).
 
 It talks directly to the same Convex deployment as the website, so data syncs live between both. There is no separate server.
 

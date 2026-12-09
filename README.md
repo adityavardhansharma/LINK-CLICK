@@ -6,7 +6,8 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 
 - 🔐 **Clerk Authentication** - Sign in with Clerk; Convex verifies Clerk-issued JWTs
 - 📁 **Folder Organization** - Create folders to organize your links
-- 🔗 **Link Management** - Add links with titles, URLs, and keywords
+- 🔗 **Link Management** - Add links with titles, URLs, and keywords; each shows its site's favicon
+- 📎 **File Uploads** - Upload any file (images, PDFs, Word documents, ...) through UploadThing and keep it as a copyable link, shown with a file-type icon
 - 🔍 **Global Search** - Search across all links by title, URL, or keywords with live updates
 - 📋 **Copy URLs** - Easy one-click URL copying
 - 🏷️ **Keywords** - Tag your links for better organization

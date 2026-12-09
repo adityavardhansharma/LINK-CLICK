@@ -5,7 +5,10 @@ import com.echolabs.linkclick.data.displayName
 import com.echolabs.linkclick.data.sessionState
 import com.echolabs.linkclick.data.userMessage
 import com.echolabs.linkclick.ui.libraryState
+import com.echolabs.linkclick.ui.util.FileCategory
 import com.echolabs.linkclick.ui.util.extractUrl
+import com.echolabs.linkclick.ui.util.fileCategory
+import com.echolabs.linkclick.ui.util.formatBytes
 import com.echolabs.linkclick.ui.util.normalizeUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,6 +25,15 @@ class LogicTest {
         assertEquals("http://example.com/a?b=1", normalizeUrl("http://example.com/a?b=1"))
         assertNull(normalizeUrl("not a url"))
         assertNull(normalizeUrl("https://nodot"))
+    }
+
+    @Test fun classifiesUploadedFiles() {
+        assertEquals(FileCategory.Pdf, fileCategory("Report.PDF", null))
+        assertEquals(FileCategory.Document, fileCategory("cv.docx", "application/octet-stream"))
+        assertEquals(FileCategory.Image, fileCategory("photo", "image/jpeg"))
+        assertEquals(FileCategory.Other, fileCategory("data.bin", "application/octet-stream"))
+        assertEquals("1.5 KB", formatBytes(1536.0))
+        assertEquals("12 MB", formatBytes(12.0 * 1024 * 1024))
     }
 
     @Test fun extractsSharedUrl() {

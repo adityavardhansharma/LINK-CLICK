@@ -29,8 +29,16 @@ data class Link(
     val title: String,
     val url: String,
     val keywords: List<String> = emptyList(),
+    /** "file" for an UploadThing upload (url is the file's link); null or "link" for a saved web page. */
+    val kind: String? = null,
+    val fileKey: String? = null,
+    val fileName: String? = null,
+    val fileType: String? = null,
+    val fileSize: Double? = null,
     val folderId: String,
     val userId: String,
     val createdAt: Double,
     val updatedAt: Double,
-)
+) {
+    val isFile: Boolean get() = kind == "file"
+}

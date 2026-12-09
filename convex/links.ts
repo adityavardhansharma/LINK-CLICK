@@ -203,10 +203,11 @@ export const searchLinks = query({
     const matchingLinks = allLinks.filter((link) => {
       const titleMatch = link.title.toLowerCase().includes(searchTerm);
       const urlMatch = link.url.toLowerCase().includes(searchTerm);
+      const fileNameMatch = link.fileName?.toLowerCase().includes(searchTerm) ?? false;
       const keywordMatch = link.keywords?.some((keyword) =>
         keyword.toLowerCase().includes(searchTerm)
       );
-      return titleMatch || urlMatch || keywordMatch;
+      return titleMatch || urlMatch || fileNameMatch || keywordMatch;
     });
 
     const linksWithFolders = await Promise.all(
