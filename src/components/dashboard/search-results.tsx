@@ -1,145 +1,47 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Copy, ExternalLink, Folder, Search } from "lucide-react";
-import { copyToClipboard } from "@/lib/utils";
-import { useState } from "react";
-import { ItemIcon } from "./item-icon";
+import type { Doc } from "../../../convex/_generated/dataModel";
+import { IndexCard } from "@/components/catalog/index-card";
 
-interface SearchResult {
-  _id: string;
-  title: string;
-  url: string;
-  keywords?: string[];
-  kind?: "link" | "file";
-  fileName?: string;
-  fileType?: string;
-  folderName: string;
-  updatedAt: number;
-}
+type Result = Doc<"links"> & { folderName: string };
 
 interface SearchResultsProps {
-  results: SearchResult[];
+  results: Result[] | undefined;
   searchTerm: string;
+  numbers: Map<string, string>;
 }
 
-export function SearchResults({ results, searchTerm }: SearchResultsProps) {
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  const handleCopy = async (url: string, id: string) => {
-    try {
-      await copyToClipboard(url);
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
-    } catch (error) {
-      console.error("Failed to copy:", error);
-    }
-  };
-
-  const highlightSearchTerm = (text: string, searchTerm: string): (string | React.ReactElement)[] => {
-    if (!searchTerm) return [text];
-    
-    const regex = new RegExp(`(${searchTerm})`, 'gi');
-    const parts = text.split(regex);
-    
-    return parts.map((part, index) => 
-      regex.test(part) ? (
-        <mark key={index} className="bg-primary/20 text-primary rounded px-1">
-          {part}
-        </mark>
-      ) : part
-    );
-  };
-
-  if (results.length === 0) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-2">
-          <Search className="h-5 w-5" />
-          <h2 className="text-2xl font-semibold">Search Results</h2>
-        </div>
-        
-        <Card className="p-8 text-center">
-          <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-medium mb-2">No results found</h3>
-          <p className="text-muted-foreground">
-            No links match your search for &quot;{searchTerm}&quot;
-          </p>
-        </Card>
-      </div>
-    );
-  }
-
+/** Cards from every drawer whose title, address, file name or keywords match. */
+export function SearchResults({ results, searchTerm, numbers }: SearchResultsProps) {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Search className="h-5 w-5" />
-        <h2 className="text-2xl font-semibold">Search Results</h2>
-        <span className="text-muted-foreground">({results.length} found)</span>
+    <section aria-labelledby="results-heading" className="flex flex-col gap-[18px]">
+      <div>
+        <span className="label-mono text-muted" aria-live="polite">
+          {results === undefined ? "Looking…" : `${results.length} ${results.length === 1 ? "card" : "cards"} found`}
+        </span>
+        <h1 id="results-heading" className="display mt-1 break-words text-[clamp(1.75rem,5vw,2.5rem)]">
+          “{searchTerm.trim()}”
+        </h1>
       </div>
-      
-      <div className="space-y-4">
-        {results.map((result) => (
-          <Card key={result._id} className="p-0 overflow-hidden">
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Folder className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">
-                      {result.folderName}
-                    </span>
-                  </div>
-                  
-                  <div className="flex items-center gap-3 mb-1">
-                    <ItemIcon item={result} size="md" />
-                    <h3 className="font-medium text-lg min-w-0 break-words">
-                      {highlightSearchTerm(result.title, searchTerm)}
-                    </h3>
-                  </div>
-                  
-                  <p className="text-sm text-muted-foreground break-all mb-2">
-                    {highlightSearchTerm(result.kind === "file" ? result.fileName ?? result.url : result.url, searchTerm)}
-                  </p>
-                  
-                  {result.keywords && result.keywords.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {result.keywords.map((keyword, index) => (
-                        <span
-                          key={index}
-                          className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-secondary/50 text-secondary-foreground"
-                        >
-                          {highlightSearchTerm(keyword, searchTerm)}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleCopy(result.url, result._id)}
-                  >
-                    <Copy className="h-4 w-4 mr-2" />
-                    {copiedId === result._id ? "Copied!" : "Copy"}
-                  </Button>
-                  
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => window.open(result.url, '_blank')}
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+
+      {results === undefined ? (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-48 animate-pulse rounded-[14px] bg-drawer" />
+          ))}
+        </div>
+      ) : results.length > 0 ? (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4 sm:gap-[18px]">
+          {results.map((result) => (
+            <IndexCard key={result._id} item={result} number={numbers.get(result._id) ?? ""} drawerName={result.folderName} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line px-6 py-14 text-center">
+          <h2 className="text-xl font-bold">Nothing in the catalog matches</h2>
+          <p className="max-w-sm text-muted">Search looks at titles, web addresses, file names and keywords. Try a shorter word.</p>
+        </div>
+      )}
+    </section>
   );
-} 
+}

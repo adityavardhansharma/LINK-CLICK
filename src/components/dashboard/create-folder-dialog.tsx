@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogEyebrow, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Folder } from "lucide-react";
 
 interface CreateFolderDialogProps {
   open: boolean;
@@ -26,47 +25,41 @@ export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogPro
 
     setError("");
     setLoading(true);
-
     try {
-      await createFolder({
-        name: name.trim(),
-      });
-      
+      await createFolder({ name: name.trim() });
       setName("");
       onOpenChange(false);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to create folder");
+      setError(err instanceof Error ? err.message : "Couldn't make the drawer");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleClose = () => {
-    setName("");
-    setError("");
-    onOpenChange(false);
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setName("");
+      setError("");
+    }
+    onOpenChange(next);
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
+    <Dialog open={open} onOpenChange={handleOpenChange} className="max-w-md">
       <DialogHeader>
-        <div className="flex items-center gap-2 mb-2">
-          <div className="glass-effect p-2 rounded-lg">
-            <Folder className="h-5 w-5 text-primary" />
-          </div>
-          <DialogTitle>Create New Folder</DialogTitle>
-        </div>
+        <DialogEyebrow>Cabinet · new drawer</DialogEyebrow>
+        <DialogTitle>New drawer</DialogTitle>
       </DialogHeader>
 
       <DialogContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="folder-name" className="text-sm font-medium">
-              Folder Name
+            <label htmlFor="folder-name" className="text-sm font-semibold">
+              Label
             </label>
             <Input
               id="folder-name"
-              placeholder="Enter folder name"
+              placeholder="Reading, Receipts, Trip to Lisbon…"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -78,21 +71,21 @@ export function CreateFolderDialog({ open, onOpenChange }: CreateFolderDialogPro
           </div>
 
           {error && (
-            <div className="glass-effect border-destructive/50 bg-destructive/10 text-destructive text-sm p-3 rounded-md">
+            <p role="alert" className="rounded-xl border border-danger p-3 text-sm font-semibold text-danger">
               {error}
-            </div>
+            </p>
           )}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={handleClose}>
+            <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
             <Button type="submit" disabled={loading || !name.trim()}>
-              {loading ? "Creating..." : "Create Folder"}
+              {loading ? "Making it…" : "Make drawer"}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
-} 
+}
