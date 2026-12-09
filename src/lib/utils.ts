@@ -71,3 +71,17 @@ export function filedWhen(timestamp: number, now = Date.now()) {
   const sameYear = date.getFullYear() === new Date(now).getFullYear();
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
 }
+
+/** Accepts "github.com/foo" as well as full URLs; null when it isn't a web address. */
+export function normalizeUrl(input: string) {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const url = new URL(candidate);
+    if (!/^https?:$/.test(url.protocol) || !url.hostname.includes(".")) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}

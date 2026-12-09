@@ -2,250 +2,140 @@
 
 import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
-import { useClerk, useUser } from "@clerk/nextjs";
 import { api } from "../../../convex/_generated/api";
-import { Search, Plus, Folder, LogOut, Link as LinkIcon } from "lucide-react";
+import { Id } from "../../../convex/_generated/dataModel";
+import { Folder, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { FolderCard } from "./folder-card";
 import { SearchResults } from "./search-results";
 import { CreateFolderDialog } from "./create-folder-dialog";
-import { CreateLinkDialog } from "./create-link-dialog";
-import { Id } from "../../../convex/_generated/dataModel";
-import { ThemeSwitcher } from "@/components/catalog/theme-switcher";
+import { CreateLinkDialog, type Mode } from "./create-link-dialog";
+import { SiteHeader } from "./site-header";
+import { IntakeBar } from "./intake-bar";
+
+interface IntakeState {
+  mode: Mode;
+  url?: string;
+  file?: File | null;
+}
 
 export function Dashboard() {
-  const { user } = useUser();
-  const { signOut } = useClerk();
-  const displayName =
-    user?.username || user?.firstName || user?.primaryEmailAddress?.emailAddress || "";
   const [searchTerm, setSearchTerm] = useState("");
   const [showCreateFolder, setShowCreateFolder] = useState(false);
-  const [showCreateLink, setShowCreateLink] = useState(false);
-  
-  // Fetch user's folders
-  const folders = useQuery(
-    api.folders.getUserFolders,
-    {}
-  );
+  const [intake, setIntake] = useState<IntakeState | null>(null);
+  const [draggingFile, setDraggingFile] = useState(false);
 
-  // Search results
+  const folders = useQuery(api.folders.getUserFolders, {});
+  const allItems = useQuery(api.links.getAllUserLinks, {});
   const searchResults = useQuery(
     api.links.searchLinks,
-    searchTerm.trim()
-      ? { searchTerm: searchTerm.trim() }
-      : "skip"
+    searchTerm.trim() ? { searchTerm: searchTerm.trim() } : "skip"
   );
 
-  // Delete folder mutation
   const deleteFolder = useMutation(api.folders.deleteFolder);
 
   const handleDeleteFolder = async (folderId: string) => {
-    if (confirm("Are you sure you want to delete this folder? All links in this folder will also be deleted.")) {
+    if (confirm("Delete this drawer? Every card in it is deleted too, including uploaded files.")) {
       try {
-        await deleteFolder({
-          folderId: folderId as Id<"folders">,
-        });
+        await deleteFolder({ folderId: folderId as Id<"folders"> });
       } catch (error) {
         console.error("Failed to delete folder:", error);
-        alert("Failed to delete folder. Please try again.");
+        alert("Couldn't delete the drawer. Please try again.");
       }
     }
   };
 
-  const handleLogout = async () => {
-    await signOut();
+  // Dropping a file anywhere on the page opens the intake with that file.
+  const hasFiles = (event: React.DragEvent) => Array.from(event.dataTransfer.types).includes("Files");
+  const onDragOver = (event: React.DragEvent) => {
+    if (!hasFiles(event) || intake) return;
+    event.preventDefault();
+    setDraggingFile(true);
+  };
+  const onDrop = (event: React.DragEvent) => {
+    if (!hasFiles(event) || intake) return;
+    event.preventDefault();
+    setDraggingFile(false);
+    const file = event.dataTransfer.files[0];
+    if (file) setIntake({ mode: "file", file });
+  };
+
+  const stats = {
+    cards: allItems?.length ?? 0,
+    drawers: folders?.length ?? 0,
+    files: allItems?.filter((item) => item.kind === "file").length ?? 0,
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20">
-      {/* Header */}
-      <header className="sticky top-0 z-50 relative">
-        {/* Background with gradient */}
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-background to-primary/5"></div>
-        <div className="relative glass-effect border-b backdrop-blur-xl bg-white/60">
-          {/* Mobile Layout */}
-          <div className="block lg:hidden">
-            <div className="container mx-auto px-4 py-4">
-              <div className="flex items-center justify-between">
-                {/* Mobile Logo */}
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/60 rounded-xl blur-sm opacity-20"></div>
-                    <div className="relative glass-effect p-2.5 rounded-xl bg-gradient-to-br from-white/90 to-white/70 border border-primary/20 shadow-md">
-                      <LinkIcon className="h-6 w-6 text-primary drop-shadow-sm" />
-                    </div>
-                  </div>
-                  <div>
-                    <h1 className="text-xl font-black tracking-tight">
-                      <span className="bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">
-                        LINK
-                      </span>
-                      <span className="text-foreground/80 ml-0.5">CLICK</span>
-                    </h1>
-                    <p className="text-xs font-medium text-muted-foreground/80">
-                      {displayName}
-                    </p>
-                  </div>
-                </div>
-                
-                {/* Mobile Actions */}
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground bg-white/30 px-2 py-1 rounded-lg">
-                    <span className="font-bold">{folders?.length || 0}</span>
-                  </div>
-                  <Button 
-                    variant="outline" 
-                    onClick={handleLogout} 
-                    size="sm"
-                    className="gap-1 px-2 py-1.5 rounded-lg border-border/40 bg-white/30 hover:bg-white/50"
-                  >
-                    <LogOut className="h-3 w-3" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div
+      className="min-h-screen bg-paper text-ink"
+      onDragOver={onDragOver}
+      onDragLeave={(event) => {
+        if (event.currentTarget === event.target || !event.relatedTarget) setDraggingFile(false);
+      }}
+      onDrop={onDrop}
+    >
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-4 pb-20 pt-5 sm:gap-10 sm:px-8 sm:pt-7 lg:px-10">
+        <SiteHeader searchTerm={searchTerm} onSearchChange={setSearchTerm} onHome={() => setSearchTerm("")} />
 
-          {/* Desktop Layout */}
-          <div className="hidden lg:block">
-            <div className="container mx-auto px-6 py-8">
-              <div className="flex items-center justify-between">
-                {/* Logo and Brand */}
-                <div className="flex items-center gap-6">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/60 rounded-2xl blur-sm opacity-20"></div>
-                    <div className="relative glass-effect p-4 rounded-2xl bg-gradient-to-br from-white/90 to-white/70 border border-primary/20 shadow-lg">
-                      <LinkIcon className="h-8 w-8 text-primary drop-shadow-sm" />
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <h1 className="text-3xl font-black tracking-tight">
-                      <span className="bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">
-                        LINK
-                      </span>
-                      <span className="text-foreground/80 ml-1">CLICK</span>
-                    </h1>
-                    <p className="text-sm font-medium text-muted-foreground/80">
-                      Welcome back, <span className="text-foreground font-semibold">{displayName}</span>
-                    </p>
-                  </div>
-                </div>
-                
-                {/* Stats and Actions */}
-                <div className="flex items-center gap-6">
-                  <ThemeSwitcher />
-                  {/* Stats Card */}
-                  <div className="flex items-center gap-4 glass-effect px-4 py-3 rounded-xl bg-white/40 border border-border/30">
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-foreground">{folders?.length || 0}</div>
-                      <div className="text-xs text-muted-foreground font-medium">Folders</div>
-                    </div>
-                    <div className="w-px h-8 bg-border/40"></div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-foreground">∞</div>
-                      <div className="text-xs text-muted-foreground font-medium">Links</div>
-                    </div>
-                  </div>
-                  
-                  {/* Logout Button */}
-                  <Button 
-                    variant="outline" 
-                    onClick={handleLogout} 
-                    className="group gap-3 px-4 py-2.5 rounded-xl border-border/40 bg-white/30 hover:bg-white/50 backdrop-blur-sm transition-all duration-200 hover:shadow-md"
-                  >
-                    <LogOut className="h-4 w-4 group-hover:rotate-12 transition-transform duration-200" />
-                    <span className="font-medium">Sign Out</span>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="container mx-auto px-4 py-6">
-        {/* Search Bar */}
-        <div className="mb-8">
-          <div className="relative max-w-2xl mx-auto">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            <Input
-              placeholder="Search links by title, URL, or keywords..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 h-12 text-base"
-            />
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-8">
-          <Button 
-            onClick={() => setShowCreateFolder(true)}
-            className="flex-1 sm:flex-none"
-          >
-            <Folder className="h-4 w-4 mr-2" />
-            Create Folder
-          </Button>
-          
-          <Button 
-            onClick={() => setShowCreateLink(true)}
-            variant="secondary"
-            className="flex-1 sm:flex-none"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Link
-          </Button>
-        </div>
-
-        {/* Search Results or Folders */}
         {searchTerm.trim() ? (
-          <SearchResults 
-            results={searchResults || []}
-            searchTerm={searchTerm}
-          />
+          <SearchResults results={searchResults || []} searchTerm={searchTerm} />
         ) : (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-semibold">Your Folders</h2>
-            
-            {folders && folders.length > 0 ? (
-              <div className="space-y-3">
-                {folders.map((folder) => (
-                  <FolderCard 
-                    key={folder._id} 
-                    folder={folder} 
-                    onDelete={handleDeleteFolder}
-                  />
-                ))}
-              </div>
-            ) : (
-              <Card className="p-8 text-center">
-                <Folder className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium mb-2">No folders yet</h3>
-                <p className="text-muted-foreground mb-4">
-                  Create your first folder to start organizing your links
-                </p>
-                <Button onClick={() => setShowCreateFolder(true)}>
-                  <Folder className="h-4 w-4 mr-2" />
-                  Create First Folder
+          <>
+            <IntakeBar
+              stats={stats}
+              onFileLink={(url) => setIntake({ mode: "link", url })}
+              onUpload={() => setIntake({ mode: "file" })}
+            />
+
+            <section className="space-y-6">
+              <div className="flex items-end justify-between gap-4">
+                <h2 className="display text-[34px]">Drawers</h2>
+                <Button variant="secondary" onClick={() => setShowCreateFolder(true)}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  New drawer
                 </Button>
-              </Card>
-            )}
-          </div>
+              </div>
+
+              {folders && folders.length > 0 ? (
+                <div className="space-y-3">
+                  {folders.map((folder) => (
+                    <FolderCard key={folder._id} folder={folder} onDelete={handleDeleteFolder} />
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-line bg-card p-8 text-center">
+                  <Folder className="mx-auto mb-4 size-12 text-muted" aria-hidden="true" />
+                  <h3 className="mb-2 text-lg font-bold">No drawers yet</h3>
+                  <p className="mb-4 text-muted">Make a drawer to start filing links and files.</p>
+                  <Button onClick={() => setShowCreateFolder(true)}>New drawer</Button>
+                </div>
+              )}
+            </section>
+          </>
         )}
       </div>
 
-      {/* Dialogs */}
-      <CreateFolderDialog 
-        open={showCreateFolder}
-        onOpenChange={setShowCreateFolder}
-      />
-      
-      <CreateLinkDialog 
-        open={showCreateLink}
-        onOpenChange={setShowCreateLink}
-      />
+      {draggingFile && (
+        <div className="pointer-events-none fixed inset-3 z-40 grid place-items-center rounded-3xl border-2 border-dashed border-ink bg-backdrop">
+          <div className="flex items-center gap-3 rounded-2xl bg-card px-6 py-4 text-lg font-bold text-ink">
+            <Upload className="size-5" aria-hidden="true" />
+            Drop to file it
+          </div>
+        </div>
+      )}
+
+      <CreateFolderDialog open={showCreateFolder} onOpenChange={setShowCreateFolder} />
+
+      {intake && (
+        <CreateLinkDialog
+          open
+          onOpenChange={(open) => !open && setIntake(null)}
+          initialMode={intake.mode}
+          initialUrl={intake.url}
+          initialFile={intake.file}
+        />
+      )}
     </div>
   );
-} 
+}

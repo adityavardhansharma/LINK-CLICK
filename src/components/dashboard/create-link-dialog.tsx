@@ -16,20 +16,24 @@ interface CreateLinkDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultFolderId?: Id<"folders">;
+  /** Starting state when opened from the intake bar or a file drop. */
+  initialMode?: Mode;
+  initialUrl?: string;
+  initialFile?: File | null;
 }
 
-type Mode = "link" | "file";
+export type Mode = "link" | "file";
 
-export function CreateLinkDialog({ open, onOpenChange, defaultFolderId }: CreateLinkDialogProps) {
-  const [mode, setMode] = useState<Mode>("link");
+export function CreateLinkDialog({ open, onOpenChange, defaultFolderId, initialMode = "link", initialUrl = "", initialFile = null }: CreateLinkDialogProps) {
+  const [mode, setMode] = useState<Mode>(initialFile ? "file" : initialMode);
   const [formData, setFormData] = useState({
-    title: "",
-    url: "",
+    title: initialFile ? fileTitle(initialFile.name) : "",
+    url: initialUrl,
     folderId: defaultFolderId || "",
     keywordInput: "",
   });
   const [keywords, setKeywords] = useState<string[]>([]);
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(initialFile);
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
