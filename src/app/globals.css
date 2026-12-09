@@ -1,61 +1,202 @@
 @import "tailwindcss";
 
+/*
+ * Catalog design language. Every color is a token so the four themes
+ * (Stacks, Night Shift, Blueprint, Manila) only swap paper and ink.
+ * The theme is set on <html data-theme="…"> before first paint (see layout.tsx).
+ */
+:root,
+[data-theme="stacks"] {
+  color-scheme: light;
+  --paper: #f3f2ee;
+  --card: #ffffff;
+  --drawer: #e7e4dc;
+  --ink: #121214;
+  --muted: #5c5a55;
+  --line: #d4d0c6;
+  --rule: #e8431a;
+  --rule-text: #b9330e;
+  --slot: #121214;
+  --slot-ink: #f3f2ee;
+  --slot-lip: #3a3a3f;
+  --holder: #9c978b;
+  --handle: #bdb8ac;
+  --shade: rgb(0 0 0 / 0.06);
+  --tag: #eceae4;
+  --ticket: #f3f2ee;
+  --copied: #121214;
+  --copied-ink: #f3f2ee;
+  --lines: rgb(37 70 240 / 0.07);
+  --danger: #b42318;
+  --backdrop: rgb(18 18 20 / 0.45);
+  --stamp-pdf: #c42b1c;
+  --stamp-image: #6a3fd4;
+  --stamp-document: #1e5bd8;
+  --stamp-spreadsheet: #1e7a4c;
+  --stamp-presentation: #c2540a;
+  --stamp-archive: #8a5a00;
+  --stamp-audio: #a1288f;
+  --stamp-video: #a1288f;
+  --stamp-code: #3f4a5a;
+  --stamp-text: #4a4843;
+  --stamp-other: #4a4843;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --paper: #0f0f12;
+  --card: #18181d;
+  --drawer: #202027;
+  --ink: #f2f0ea;
+  --muted: #a09e98;
+  --line: #2f2f38;
+  --rule: #ff6b3d;
+  --rule-text: #ff8a63;
+  --slot: #000000;
+  --slot-ink: #f2f0ea;
+  --slot-lip: #2a2a31;
+  --holder: #6e6c66;
+  --handle: #3a3a44;
+  --shade: rgb(0 0 0 / 0.35);
+  --tag: #26262e;
+  --ticket: #1f1f25;
+  --copied: #ff6b3d;
+  --copied-ink: #120a06;
+  --lines: rgb(142 162 255 / 0.06);
+  --danger: #ff7a6b;
+  --backdrop: rgb(0 0 0 / 0.65);
+  --stamp-pdf: #ff7a6b;
+  --stamp-image: #b79cff;
+  --stamp-document: #7fa8ff;
+  --stamp-spreadsheet: #6fd3a0;
+  --stamp-presentation: #ffad6b;
+  --stamp-archive: #f2c14e;
+  --stamp-audio: #f08ad8;
+  --stamp-video: #f08ad8;
+  --stamp-code: #b6c2d4;
+  --stamp-text: #cfccc4;
+  --stamp-other: #cfccc4;
+}
+
+[data-theme="blueprint"] {
+  color-scheme: dark;
+  --paper: #0b2d72;
+  --card: #0f3a8c;
+  --drawer: #12449e;
+  --ink: #eaf1ff;
+  --muted: #b3c7f2;
+  --line: #3a64b8;
+  --rule: #ffd23f;
+  --rule-text: #ffd23f;
+  --slot: #06193f;
+  --slot-ink: #eaf1ff;
+  --slot-lip: #1e4a9e;
+  --holder: #8fb0ee;
+  --handle: #3a64b8;
+  --shade: rgb(0 0 0 / 0.25);
+  --tag: #164aa8;
+  --ticket: #0d3480;
+  --copied: #ffd23f;
+  --copied-ink: #0b2d72;
+  --lines: rgb(255 255 255 / 0.06);
+  --danger: #ffb4a8;
+  --backdrop: rgb(3 14 40 / 0.7);
+  --stamp-pdf: #ffb4a8;
+  --stamp-image: #e3d4ff;
+  --stamp-document: #ffd23f;
+  --stamp-spreadsheet: #9fe3c5;
+  --stamp-presentation: #ffc58f;
+  --stamp-archive: #9fe3c5;
+  --stamp-audio: #ffc6ee;
+  --stamp-video: #ffc6ee;
+  --stamp-code: #d6e2ff;
+  --stamp-text: #d6e2ff;
+  --stamp-other: #d6e2ff;
+}
+
+[data-theme="manila"] {
+  color-scheme: light;
+  --paper: #e7d7b5;
+  --card: #f6ebd3;
+  --drawer: #dcc79c;
+  --ink: #2a1e10;
+  --muted: #6b5536;
+  --line: #c6ac78;
+  --rule: #b7322a;
+  --rule-text: #9e2a23;
+  --slot: #2a1e10;
+  --slot-ink: #f6ebd3;
+  --slot-lip: #4a3826;
+  --holder: #8a6e44;
+  --handle: #b39561;
+  --shade: rgb(60 40 10 / 0.1);
+  --tag: #eadbb9;
+  --ticket: #efe1c2;
+  --copied: #2a1e10;
+  --copied-ink: #f6ebd3;
+  --lines: rgb(42 30 16 / 0.07);
+  --danger: #9e2a23;
+  --backdrop: rgb(42 30 16 / 0.5);
+  --stamp-pdf: #a3261e;
+  --stamp-image: #5b3a99;
+  --stamp-document: #1f4e9c;
+  --stamp-spreadsheet: #2f5d3a;
+  --stamp-presentation: #9a4a0c;
+  --stamp-archive: #7a4e00;
+  --stamp-audio: #8a2378;
+  --stamp-video: #8a2378;
+  --stamp-code: #3d3a33;
+  --stamp-text: #3d3a33;
+  --stamp-other: #3d3a33;
+}
+
+/* Legacy names used by older components, mapped onto the catalog tokens. */
 :root {
-  --background: rgb(245, 241, 230);
-  --foreground: rgb(74, 63, 53);
-  --card: rgb(255, 252, 245);
-  --card-foreground: rgb(74, 63, 53);
-  --popover: rgb(255, 252, 245);
-  --popover-foreground: rgb(74, 63, 53);
-  --primary: rgb(166, 124, 82);
-  --primary-foreground: rgb(255, 255, 255);
-  --secondary: rgb(226, 216, 195);
-  --secondary-foreground: rgb(92, 77, 63);
-  --muted: rgb(236, 229, 216);
-  --muted-foreground: rgb(125, 107, 86);
-  --accent: rgb(212, 200, 170);
-  --accent-foreground: rgb(74, 63, 53);
-  --destructive: rgb(181, 74, 53);
-  --destructive-foreground: rgb(255, 255, 255);
-  --border: rgb(219, 208, 186);
-  --input: rgb(219, 208, 186);
-  --ring: rgb(166, 124, 82);
-  --chart-1: rgb(166, 124, 82);
-  --chart-2: rgb(141, 110, 76);
-  --chart-3: rgb(115, 90, 58);
-  --chart-4: rgb(179, 144, 111);
-  --chart-5: rgb(192, 160, 128);
-  --sidebar: rgb(236, 229, 216);
-  --sidebar-foreground: rgb(74, 63, 53);
-  --sidebar-primary: rgb(166, 124, 82);
-  --sidebar-primary-foreground: rgb(255, 255, 255);
-  --sidebar-accent: rgb(212, 200, 170);
-  --sidebar-accent-foreground: rgb(74, 63, 53);
-  --sidebar-border: rgb(219, 208, 186);
-  --sidebar-ring: rgb(166, 124, 82);
-  --radius: 0.25rem;
-  --shadow-2xs: 2px 3px 5px 0px hsl(28 13% 20% / 0.06);
-  --shadow-xs: 2px 3px 5px 0px hsl(28 13% 20% / 0.06);
-  --shadow-sm: 2px 3px 5px 0px hsl(28 13% 20% / 0.12), 2px 1px 2px -1px hsl(28 13% 20% / 0.12);
-  --shadow: 2px 3px 5px 0px hsl(28 13% 20% / 0.12), 2px 1px 2px -1px hsl(28 13% 20% / 0.12);
-  --shadow-md: 2px 3px 5px 0px hsl(28 13% 20% / 0.12), 2px 2px 4px -1px hsl(28 13% 20% / 0.12);
-  --shadow-lg: 2px 3px 5px 0px hsl(28 13% 20% / 0.12), 2px 4px 6px -1px hsl(28 13% 20% / 0.12);
-  --shadow-xl: 2px 3px 5px 0px hsl(28 13% 20% / 0.12), 2px 8px 10px -1px hsl(28 13% 20% / 0.12);
-  --shadow-2xl: 2px 3px 5px 0px hsl(28 13% 20% / 0.30);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--drawer);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --accent: var(--tag);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--paper);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--ink);
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-drawer: var(--drawer);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-rule: var(--rule);
+  --color-rule-text: var(--rule-text);
+  --color-slot: var(--slot);
+  --color-slot-ink: var(--slot-ink);
+  --color-slot-lip: var(--slot-lip);
+  --color-holder: var(--holder);
+  --color-handle: var(--handle);
+  --color-tag: var(--tag);
+  --color-ticket: var(--ticket);
+  --color-copied: var(--copied);
+  --color-copied-ink: var(--copied-ink);
+  --color-danger: var(--danger);
+  --color-backdrop: var(--backdrop);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -64,111 +205,103 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
-  --font-mono: var(--font-mono);
-  --radius: var(--radius);
+
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-catalog), ui-monospace, monospace;
+}
+
+html {
+  background: var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Liquid Glass Effects */
-.glass-effect {
-  background: rgba(255, 252, 245, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(219, 208, 186, 0.3);
-  box-shadow: var(--shadow-lg);
+::selection {
+  background: var(--rule);
+  color: var(--paper);
 }
 
-.glass-card {
-  background: rgba(255, 252, 245, 0.9);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(219, 208, 186, 0.2);
-  box-shadow: var(--shadow-xl);
-  border-radius: calc(var(--radius) * 2);
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
-.glass-button {
-  background: rgba(166, 124, 82, 0.9);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(166, 124, 82, 0.3);
-  transition: all 0.3s ease;
-}
-
-.glass-button:hover {
-  background: rgba(166, 124, 82, 1);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-lg);
-}
-
-.glass-input {
-  background: rgba(255, 252, 245, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(219, 208, 186, 0.4);
-  transition: all 0.3s ease;
-}
-
-.glass-input:focus {
-  background: rgba(255, 252, 245, 0.9);
-  border-color: var(--ring);
-  box-shadow: 0 0 0 2px rgba(166, 124, 82, 0.2);
-}
-
-/* Mobile-first responsive design */
-@media (max-width: 768px) {
-  .glass-card {
-    border-radius: var(--radius);
-    backdrop-filter: blur(12px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 
-/* Center native dialog and backdrop */
-dialog[open] {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
+/* Catalog label: small uppercase monospace text for numbers, sizes and section labels. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(4px);
+/* Display headline: the heavy, tightly tracked catalog face. */
+@utility display {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
 }
 
-/* Glass select */
+/* Lined index-card paper. */
+@utility ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--lines) 27px,
+    var(--lines) 28px
+  );
+}
+
+/* Legacy glass styles, still used by screens that haven't moved to the catalog yet. */
+.glass-effect {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.glass-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.glass-button {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.glass-input {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
 select.glass-input {
-  -webkit-appearance: none;
-  -moz-appearance: none;
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--foreground) 50%), linear-gradient(135deg, var(--foreground) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
   background-position: calc(100% - 20px) calc(1em + 2px), calc(100% - 15px) calc(1em + 2px);
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
-  padding-right: 2.5rem; /* space for arrow */
+  padding-right: 2.5rem;
 }
 
-/* Responsive container */
 .container {
   max-width: 90rem;
   margin-left: auto;
   margin-right: auto;
   width: 100%;
-}
-
-@media (max-width: 640px) {
-  .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
 }

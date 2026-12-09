@@ -1,30 +1,25 @@
 import type { Metadata } from "next";
-import { Libre_Baskerville, Lora, IBM_Plex_Mono } from "next/font/google";
+import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexProvider } from "@/components/providers/convex-provider";
+import { DEFAULT_THEME, themeInitScript } from "@/lib/themes";
 
-const libreBaskerville = Libre_Baskerville({
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-sans",
+  axes: ["opsz"],
+  variable: "--font-display",
 });
 
-const lora = Lora({
+const catalog = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-serif",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700"],
-  variable: "--font-mono",
+  weight: ["400", "500", "700"],
+  variable: "--font-catalog",
 });
 
 export const metadata: Metadata = {
-  title: "LINK CLICK - Your Personal Link Manager",
-  description: "Organize your links with folders and search. Built with liquid glass design.",
+  title: "Link Click — your catalog of links and files",
+  description: "Drop in any link or file and it comes back as a link. Filed in drawers, found in a second.",
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -69,9 +64,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
-  themeColor: '#93C8D8',
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f2ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0f12" },
+  ],
 };
 
 export default function RootLayout({
@@ -80,8 +78,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={`min-h-screen bg-background text-foreground antialiased ${libreBaskerville.variable} ${lora.variable} ${ibmPlexMono.variable}`}>
+    // The init script sets data-theme before hydration, so React must not warn about it.
+    <html lang="en" data-theme={DEFAULT_THEME} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className={`min-h-screen bg-paper text-ink antialiased ${display.variable} ${catalog.variable}`}>
         <ClerkProvider>
           <ConvexProvider>
             {children}
