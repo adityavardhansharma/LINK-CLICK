@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Link as LinkIcon, X, Tag, Upload } from "lucide-react";
 import { cn, fileTitle, formatBytes, isValidUrl } from "@/lib/utils";
 import { useUploadThing } from "@/lib/uploadthing";
-import { ItemIcon } from "./item-icon";
+import { SourceStamp } from "@/components/catalog/source-stamp";
 import { Id } from "../../../convex/_generated/dataModel";
 
 interface CreateLinkDialogProps {
@@ -224,7 +224,7 @@ export function CreateLinkDialog({ open, onOpenChange, defaultFolderId }: Create
                 />
                 {file ? (
                   <>
-                    <ItemIcon item={{ url: "", kind: "file", fileName: file.name, fileType: file.type }} size="md" />
+                    <SourceStamp item={{ url: "", kind: "file", fileName: file.name, fileType: file.type }} size="md" />
                     <span className="text-sm font-medium break-all">{file.name}</span>
                     <span className="text-xs text-muted-foreground">
                       {formatBytes(file.size)} · click or drop to replace

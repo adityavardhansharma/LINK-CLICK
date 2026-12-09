@@ -40,5 +40,23 @@ export function isValidUrl(string: string) {
 }
 
 export function copyToClipboard(text: string) {
-  navigator.clipboard.writeText(text);
+  return navigator.clipboard.writeText(text);
+}
+
+/** "LC·0214": an item's catalog number from its position in the whole catalog. */
+export function catalogNumber(position: number) {
+  return `LC·${String(position).padStart(4, "0")}`;
+}
+
+export function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/** "github.com/foo/bar" from "https://www.github.com/foo/bar/". */
+export function displayUrl(url: string) {
+  return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 } 

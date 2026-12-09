@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Plus, Copy, ExternalLink, MoreVertical, Trash2, Link as LinkIcon, Folder } from "lucide-react";
 import { copyToClipboard, formatBytes, formatDate } from "@/lib/utils";
 import { CreateLinkDialog } from "./create-link-dialog";
-import { ItemIcon } from "./item-icon";
+import { SourceStamp } from "@/components/catalog/source-stamp";
 import { Id } from "../../../convex/_generated/dataModel";
 
 interface FolderViewProps {
@@ -190,7 +190,7 @@ export function FolderView({ folderId, onBack }: FolderViewProps) {
               className="flex items-center gap-3 p-3 bg-card hover:bg-secondary/50 rounded-lg group border border-border/40 hover:border-border transition-all"
             >
               {/* Favicon or file-type icon */}
-              <ItemIcon item={link} />
+              <SourceStamp item={link} size="sm" />
               
               {/* Link Content */}
               <div className="flex-1 min-w-0">

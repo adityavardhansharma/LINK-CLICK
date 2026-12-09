@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Copy, ExternalLink, Folder, Search } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
 import { useState } from "react";
-import { ItemIcon } from "./item-icon";
+import { SourceStamp } from "@/components/catalog/source-stamp";
 
 interface SearchResult {
   _id: string;
@@ -93,7 +93,7 @@ export function SearchResults({ results, searchTerm }: SearchResultsProps) {
                   </div>
                   
                   <div className="flex items-center gap-3 mb-1">
-                    <ItemIcon item={result} size="md" />
+                    <SourceStamp item={result} size="md" />
                     <h3 className="font-medium text-lg min-w-0 break-words">
                       {highlightSearchTerm(result.title, searchTerm)}
                     </h3>
