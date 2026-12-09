@@ -1,6 +1,6 @@
-# LinkMe - Personal Link Manager
+# Link Click
 
-A beautiful, mobile-first link management application built with Next.js, Convex
+Drop anything in and it comes back a link. A responsive link and file catalog built with Next.js, Convex
 
 ## Features
 
@@ -14,12 +14,13 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 with App Router
+- **Framework**: Next.js 16 with App Router
 - **Database**: Convex (serverless database)
 - **Auth**: Clerk (`convex` JWT template, verified by `convex/auth.config.ts`)
 - **Styling**: Tailwind CSS
 - **Icons**: Lucide React
-- **Fonts**: Libre Baskerville, Lora, IBM Plex Mono
+- **Design**: the Catalog design language: drawers, index cards and tear-off copy tickets, with four themes (Stacks, Night Shift, Blueprint, Manila)
+- **Fonts**: Bricolage Grotesque, JetBrains Mono
 - **TypeScript**: Full type safety
 
 ## Getting Started

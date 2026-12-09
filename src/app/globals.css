@@ -150,25 +150,6 @@
   --stamp-other: #3d3a33;
 }
 
-/* Legacy names used by older components, mapped onto the catalog tokens. */
-:root {
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
-  --secondary: var(--drawer);
-  --secondary-foreground: var(--ink);
-  --muted-foreground: var(--muted);
-  --accent: var(--tag);
-  --accent-foreground: var(--ink);
-  --destructive: var(--danger);
-  --destructive-foreground: var(--paper);
-  --border: var(--line);
-  --input: var(--line);
-  --ring: var(--ink);
-}
-
 @theme inline {
   --color-paper: var(--paper);
   --color-card: var(--card);
@@ -190,22 +171,6 @@
   --color-danger: var(--danger);
   --color-backdrop: var(--backdrop);
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-catalog), ui-monospace, monospace;
 }
@@ -217,7 +182,7 @@ html {
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   min-height: 100vh;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -243,7 +208,7 @@ body {
 
 /* Catalog label: small uppercase monospace text for numbers, sizes and section labels. */
 @utility label-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-catalog), ui-monospace, monospace;
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -265,43 +230,4 @@ body {
     var(--lines) 27px,
     var(--lines) 28px
   );
-}
-
-/* Legacy glass styles, still used by screens that haven't moved to the catalog yet. */
-.glass-effect {
-  background: var(--card);
-  border: 1px solid var(--line);
-}
-
-.glass-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-}
-
-.glass-button {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.glass-input {
-  background: var(--card);
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-
-select.glass-input {
-  appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-position: calc(100% - 20px) calc(1em + 2px), calc(100% - 15px) calc(1em + 2px);
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-  padding-right: 2.5rem;
-}
-
-.container {
-  max-width: 90rem;
-  margin-left: auto;
-  margin-right: auto;
-  width: 100%;
 }

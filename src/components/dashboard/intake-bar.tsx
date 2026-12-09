@@ -41,7 +41,7 @@ export function IntakeBar({ onFileLink, onUpload, stats }: IntakeBarProps) {
       </div>
 
       <form onSubmit={submit} className="flex flex-col gap-3 lg:flex-row" noValidate>
-        <label className="relative flex h-16 min-w-0 flex-1 items-center gap-3.5 rounded-[14px] bg-slot px-5 text-slot-ink focus-within:ring-2 focus-within:ring-rule sm:h-[68px]">
+        <label className="relative flex h-16 min-w-0 items-center lg:flex-1 gap-3.5 rounded-[14px] bg-slot px-5 text-slot-ink focus-within:ring-2 focus-within:ring-rule sm:h-[68px]">
           <span aria-hidden="true" className="absolute inset-x-[18px] top-[9px] h-[3px] rounded-sm bg-slot-lip" />
           <Link2 className="size-5 shrink-0 opacity-80" aria-hidden="true" />
           <span className="sr-only">Paste a link</span>

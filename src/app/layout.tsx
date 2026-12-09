@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -81,10 +82,10 @@ export default function RootLayout({
   return (
     // The init script sets data-theme before hydration, so React must not warn about it.
     <html lang="en" data-theme={DEFAULT_THEME} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
       <body className={`min-h-screen bg-paper text-ink antialiased ${display.variable} ${catalog.variable}`}>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
         <ThemeProvider>
           <ClerkProvider>
             <ConvexProvider>

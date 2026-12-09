@@ -78,7 +78,7 @@ export function Dashboard() {
         <SiteHeader searchTerm={searchTerm} onSearchChange={setSearchTerm} onHome={goHome} />
 
         {searchTerm.trim() ? (
-          <SearchResults results={searchResults || []} searchTerm={searchTerm} />
+          <SearchResults results={searchResults} searchTerm={searchTerm} numbers={catalog.numbers} />
         ) : openFolder ? (
           <DrawerView
             folder={openFolder}
