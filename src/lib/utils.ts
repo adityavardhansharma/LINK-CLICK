@@ -60,3 +60,14 @@ export function hostOf(url: string) {
 export function displayUrl(url: string) {
   return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 } 
+/** "Today", "Yesterday", a weekday within the week, else "Dec 4" (or "Dec 4, 2025"). */
+export function filedWhen(timestamp: number, now = Date.now()) {
+  const day = 24 * 60 * 60 * 1000;
+  const startOfToday = new Date(now).setHours(0, 0, 0, 0);
+  if (timestamp >= startOfToday) return "Today";
+  if (timestamp >= startOfToday - day) return "Yesterday";
+  const date = new Date(timestamp);
+  if (timestamp >= startOfToday - 6 * day) return date.toLocaleDateString(undefined, { weekday: "short" });
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+}
