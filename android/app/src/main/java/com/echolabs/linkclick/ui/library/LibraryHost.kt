@@ -7,15 +7,26 @@ import androidx.activity.compose.BackHandler
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,32 +34,48 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.echolabs.linkclick.SharedLink
 import com.echolabs.linkclick.data.Link
+import com.echolabs.linkclick.data.LinkDraft
 import com.echolabs.linkclick.data.LinkRepository
 import com.echolabs.linkclick.data.User
 import com.echolabs.linkclick.ui.FolderSummary
 import com.echolabs.linkclick.ui.LibraryViewModel
+import com.echolabs.linkclick.ui.flick.AddSheet
+import com.echolabs.linkclick.ui.flick.CatchIsland
+import com.echolabs.linkclick.ui.flick.CatchState
+import com.echolabs.linkclick.ui.flick.DetailScreen
+import com.echolabs.linkclick.ui.flick.FlickToastHost
+import com.echolabs.linkclick.ui.flick.HoldRing
+import com.echolabs.linkclick.ui.flick.Motion
+import com.echolabs.linkclick.ui.theme.LocalSpacePalettes
+import com.echolabs.linkclick.ui.theme.paletteFor
+import com.echolabs.linkclick.ui.theme.spacePalettes
+import com.echolabs.linkclick.ui.util.extractUrl
+import com.echolabs.linkclick.ui.util.hostOf
+import com.echolabs.linkclick.ui.util.normalizeUrl
 import com.echolabs.linkclick.ui.util.plural
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-private sealed interface PendingDelete {
-    data class OfFolder(val folder: FolderSummary) : PendingDelete
-    data class OfLink(val link: Link) : PendingDelete
-}
-
 private data class FolderDialog(val renaming: FolderSummary?)
+
+private data class AddRequest(val spaceId: String?, val url: String = "", val title: String = "")
 
 @Composable
 fun LibraryHost(
@@ -61,22 +88,47 @@ fun LibraryHost(
         key = "library-${user.id}",
         factory = viewModelFactory { initializer { LibraryViewModel(repository) } },
     )
-    val state by vm.state.collectAsStateWithLifecycle()
+    val rawState by vm.state.collectAsStateWithLifecycle()
     val connected by vm.isConnected.collectAsStateWithLifecycle()
     val shared by sharedInbox.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val haptics = LocalHapticFeedback.current
+    val windowInfo = LocalWindowInfo.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val toolbarColor = MaterialTheme.colorScheme.background.toArgb()
 
     var openFolderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var frontId by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    var holdId by remember { mutableStateOf<String?>(null) }
+    var add by remember { mutableStateOf<AddRequest?>(null) }
     var editor by remember { mutableStateOf<EditorRequest?>(null) }
-    var menuFor by remember { mutableStateOf<Link?>(null) }
     var folderDialog by remember { mutableStateOf<FolderDialog?>(null) }
-    var pendingDelete by remember { mutableStateOf<PendingDelete?>(null) }
+    var pendingFolderDelete by remember { mutableStateOf<FolderSummary?>(null) }
+    // Items swiped away but still inside their Undo window.
+    var hidden by remember { mutableStateOf(emptySet<String>()) }
+    var island by remember { mutableStateOf<CatchState?>(null) }
+    var dismissedClips by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var clipboardUrl by remember { mutableStateOf<String?>(null) }
+    // The last item shown in detail, so it keeps drawing while the screen slides away.
+    val lastDetail = remember { arrayOfNulls<Link>(1) }
+
+    val state = remember(rawState, hidden) {
+        if (hidden.isEmpty()) rawState
+        else rawState.copy(
+            folders = rawState.folders.map { f -> f.copy(links = f.links.filterNot { it.id in hidden }) },
+            recent = rawState.recent.filterNot { it.link.id in hidden },
+            results = rawState.results.filterNot { it.link.id in hidden },
+        )
+    }
+    val palettes = remember(state.folders) { spacePalettes(state.folders.map { it.folder }) }
+    val allLinks = remember(state.folders) { state.folders.flatMap { it.links } }
+    fun linkById(id: String?): Link? = id?.let { wanted -> allLinks.firstOrNull { it.id == wanted } }
+    fun folderName(link: Link) = state.folder(link.folderId)?.name ?: "Unknown"
 
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
@@ -86,115 +138,222 @@ fun LibraryHost(
         if (state.loaded && openFolderId != null && openFolder == null) openFolderId = null
     }
 
-    // Links shared from other apps open the editor once the library has loaded.
+    // When the app comes to the front, look at the clipboard: a link we don't have yet shows in the island.
+    LaunchedEffect(windowInfo.isWindowFocused, state.loaded) {
+        if (!windowInfo.isWindowFocused || !state.loaded) return@LaunchedEffect
+        val text = runCatching { clipboard.getText()?.text }.getOrNull().orEmpty()
+        val url = extractUrl(text) ?: normalizeUrl(text)?.takeIf { text.contains('.') && !text.contains('\n') }
+        clipboardUrl = url
+        island = when {
+            url == null || url in dismissedClips -> null
+            allLinks.any { it.url.trimEnd('/') == url.trimEnd('/') } -> null
+            island is CatchState.Caught -> island
+            else -> CatchState.Ready(url)
+        }
+    }
+
+    // Links shared from other apps open the add sheet once the library has loaded.
     LaunchedEffect(shared, state.loaded) {
         val incoming = shared ?: return@LaunchedEffect
         if (!state.loaded) return@LaunchedEffect
         sharedInbox.value = null
         if (state.folders.isEmpty()) {
-            snackbar.showSnackbar("Create a folder first, then share the link again")
+            snackbar.showSnackbar("Make a space first, then share again")
             folderDialog = FolderDialog(null)
         } else {
-            editor = EditorRequest(folderId = openFolderId, url = incoming.url, title = incoming.title.orEmpty())
+            add = AddRequest(openFolderId ?: frontId, incoming.url, incoming.title.orEmpty())
         }
     }
 
-    fun folderName(link: Link) = state.folder(link.folderId)?.name ?: "Unknown"
+    fun currentSpaceId(): String? = openFolderId ?: frontId ?: state.folders.firstOrNull()?.id
 
     val actions = LibraryActions(
         onQuery = vm::setQuery,
-        openFolder = { openFolderId = it.id },
+        openFolder = { openFolderId = it.id; frontId = it.id },
         back = { openFolderId = null },
+        openSearch = { openFolderId = null; searchOpen = true },
+        openItem = { detailId = it.id },
         openLink = { link -> openInBrowser(context, link.url, toolbarColor) },
         copyLink = { link ->
             clipboard.setText(AnnotatedString(link.url))
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            scope.launch { snackbar.showSnackbar("Link copied") }
+            // What we just copied is already saved, so it shouldn't show up in the island.
+            dismissedClips = (dismissedClips + link.url).takeLast(20)
+            scope.launch { snackbar.showSnackbar(if (link.isFile) "File link copied" else "Link copied") }
         },
-        linkMenu = { link ->
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            menuFor = link
+        holdItem = { holdId = it.id },
+        moveLink = { editor = EditorRequest(editing = it) },
+        deleteLink = { link ->
+            hidden = hidden + link.id
+            if (detailId == link.id) detailId = null
+            scope.launch {
+                val result = snackbar.showSnackbar("Deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                if (result == SnackbarResult.ActionPerformed) hidden = hidden - link.id
+                else vm.deleteLinkQuietly(link) { hidden = hidden - link.id }
+            }
         },
         addLink = { folderId ->
             if (state.folders.isEmpty()) folderDialog = FolderDialog(null)
-            else editor = EditorRequest(folderId = folderId ?: openFolderId)
+            else add = AddRequest(folderId ?: currentSpaceId())
         },
         newFolder = { folderDialog = FolderDialog(null) },
         renameFolder = { folderDialog = FolderDialog(it) },
-        deleteFolder = { pendingDelete = PendingDelete.OfFolder(it) },
+        deleteFolder = { pendingFolderDelete = it },
         signOut = onSignOut,
     )
 
-    BackHandler(enabled = openFolderId != null) { openFolderId = null }
-    BackHandler(enabled = openFolderId == null && state.searching) { vm.setQuery("") }
+    BackHandler(enabled = openFolderId != null && detailId == null && holdId == null) { openFolderId = null }
 
-    AnimatedContent(
-        targetState = openFolder,
-        contentKey = { it?.id },
-        transitionSpec = {
-            val forward = targetState != null
-            (slideInHorizontally(tween(320)) { w -> if (forward) w / 4 else -w / 4 } + fadeIn(tween(320)))
-                .togetherWith(slideOutHorizontally(tween(320)) { w -> if (forward) -w / 4 else w / 4 } + fadeOut(tween(200)))
-        },
-        label = "library",
-    ) { folder ->
-        if (folder == null) HomeScreen(user, state, connected, actions, snackbar)
-        else FolderScreen(folder, actions, snackbar)
-    }
-
-    editor?.let { request ->
-        LinkEditorSheet(
-            request = request,
-            folders = state.folders,
-            onDismiss = { editor = null },
-            onSave = { id, draft ->
-                vm.saveLink(id, draft).onSuccess {
-                    vm.notify(if (id == null) "Saved to ${state.folder(draft.folderId)?.name ?: "folder"}" else "Link updated")
+    CompositionLocalProvider(LocalSpacePalettes provides palettes) {
+        Box(Modifier.fillMaxSize()) {
+            AnimatedContent(
+                targetState = openFolder,
+                contentKey = { it?.id },
+                transitionSpec = {
+                    val forward = targetState != null
+                    (slideInHorizontally(Motion.soft()) { w -> if (forward) w / 5 else -w / 5 } + fadeIn(tween(260)))
+                        .togetherWith(slideOutHorizontally(Motion.soft()) { w -> if (forward) -w / 5 else w / 5 } + fadeOut(tween(180)))
+                },
+                label = "library",
+            ) { folder ->
+                if (folder == null) {
+                    HomeScreen(
+                        user = user,
+                        state = state,
+                        connected = connected,
+                        actions = actions,
+                        frontId = frontId,
+                        onFront = { frontId = it },
+                        searchOpen = searchOpen,
+                        onSearchOpen = { searchOpen = it },
+                    )
+                } else {
+                    FolderScreen(folder, actions)
                 }
-            },
-        )
-    }
+            }
 
-    menuFor?.let { link ->
-        LinkActionsSheet(
-            link = link,
-            folderName = folderName(link),
-            onDismiss = { menuFor = null },
-            onOpen = { actions.openLink(link) },
-            onCopy = { actions.copyLink(link) },
-            onShare = { shareLink(context, link) },
-            onEdit = { editor = EditorRequest(editing = link) },
-            onMove = { editor = EditorRequest(editing = link) },
-            onDelete = { pendingDelete = PendingDelete.OfLink(link) },
-        )
-    }
+            val detailLink = linkById(detailId)
+            if (detailLink != null) lastDetail[0] = detailLink
+            AnimatedVisibility(
+                visible = detailLink != null,
+                enter = slideInVertically(Motion.soft()) { it / 6 } + fadeIn(tween(200)),
+                exit = slideOutVertically(tween(220)) { it / 6 } + fadeOut(tween(180)),
+            ) {
+                val link = lastDetail[0]
+                if (link != null) {
+                    DetailScreen(
+                        link = link,
+                        spaceName = folderName(link),
+                        palette = palettes.paletteFor(link.folderId),
+                        onBack = { detailId = null },
+                        onCopy = { actions.copyLink(link) },
+                        onOpen = { actions.openLink(link) },
+                        onShare = { shareLink(context, link) },
+                        onMove = { actions.moveLink(link) },
+                        onDelete = { actions.deleteLink(link) },
+                    )
+                }
+            }
 
-    folderDialog?.let { dialog ->
-        FolderNameDialog(
-            initial = dialog.renaming?.name,
-            onDismiss = { folderDialog = null },
-            onSubmit = { name ->
-                if (dialog.renaming == null) vm.createFolder(name).onSuccess { vm.notify("Folder “${name.trim()}” created") }
-                else vm.renameFolder(dialog.renaming.id, name)
-            },
-        )
-    }
+            linkById(holdId)?.let { link ->
+                HoldRing(
+                    link = link,
+                    spaceName = folderName(link),
+                    palette = palettes.paletteFor(link.folderId),
+                    onDismiss = { holdId = null },
+                    onCopy = { actions.copyLink(link) },
+                    onOpen = { actions.openLink(link) },
+                    onShare = { shareLink(context, link) },
+                    onMove = { actions.moveLink(link) },
+                    onDelete = { actions.deleteLink(link) },
+                )
+            }
 
-    when (val target = pendingDelete) {
-        is PendingDelete.OfFolder -> ConfirmDeleteDialog(
-            title = "Delete “${target.folder.name}”?",
-            body = if (target.folder.linkCount == 0) "This folder is empty."
-            else "Its ${plural(target.folder.linkCount, "link")} will be deleted too. This can't be undone.",
-            onDismiss = { pendingDelete = null },
-            onConfirm = { vm.deleteFolder(target.folder) },
-        )
-        is PendingDelete.OfLink -> ConfirmDeleteDialog(
-            title = "Delete link?",
-            body = "“${target.link.title}” will be removed from ${folderName(target.link)}.",
-            onDismiss = { pendingDelete = null },
-            onConfirm = { vm.deleteLink(target.link) },
-        )
-        null -> Unit
+            CatchIsland(
+                state = island,
+                onCatch = {
+                    val ready = island as? CatchState.Ready ?: return@CatchIsland
+                    val spaceId = currentSpaceId()
+                    if (spaceId == null) {
+                        folderDialog = FolderDialog(null)
+                        return@CatchIsland
+                    }
+                    val spaceName = state.folder(spaceId)?.name ?: "your space"
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    dismissedClips = (dismissedClips + ready.url).takeLast(20)
+                    island = CatchState.Caught(ready.url, spaceName)
+                    scope.launch {
+                        vm.saveLink(null, LinkDraft(title = hostOf(ready.url), url = ready.url, folderId = spaceId, keywords = emptyList()))
+                            .onFailure { snackbar.showSnackbar(it.message ?: "Couldn’t catch that link") }
+                        delay(1800)
+                        if (island is CatchState.Caught) island = null
+                    }
+                },
+                onDismiss = {
+                    (island as? CatchState.Ready)?.let { dismissedClips = (dismissedClips + it.url).takeLast(20) }
+                    island = null
+                },
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp),
+            )
+
+            FlickToastHost(
+                snackbar,
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp),
+            )
+        }
+
+        add?.let { request ->
+            AddSheet(
+                spaces = state.folders,
+                initialSpaceId = request.spaceId,
+                clipboardUrl = clipboardUrl?.takeIf { url -> allLinks.none { it.url.trimEnd('/') == url.trimEnd('/') } },
+                initialUrl = request.url,
+                initialTitle = request.title,
+                onDismiss = { add = null },
+                onNewSpace = { add = null; folderDialog = FolderDialog(null) },
+                onSave = { draft ->
+                    vm.saveLink(null, draft).onSuccess {
+                        dismissedClips = (dismissedClips + draft.url).takeLast(20)
+                        if (island is CatchState.Ready && (island as CatchState.Ready).url == draft.url) island = null
+                        vm.notify("Saved to ${state.folder(draft.folderId)?.name ?: "your space"}")
+                    }
+                },
+            )
+        }
+
+        editor?.let { request ->
+            LinkEditorSheet(
+                request = request,
+                folders = state.folders,
+                onDismiss = { editor = null },
+                onSave = { id, draft ->
+                    vm.saveLink(id, draft).onSuccess {
+                        vm.notify(if (id == null) "Saved to ${state.folder(draft.folderId)?.name ?: "your space"}" else "Saved")
+                    }
+                },
+            )
+        }
+
+        folderDialog?.let { dialog ->
+            FolderNameDialog(
+                initial = dialog.renaming?.name,
+                onDismiss = { folderDialog = null },
+                onSubmit = { name ->
+                    if (dialog.renaming == null) vm.createFolder(name).onSuccess { vm.notify("Space “${name.trim()}” made") }
+                    else vm.renameFolder(dialog.renaming.id, name)
+                },
+            )
+        }
+
+        pendingFolderDelete?.let { folder ->
+            ConfirmDeleteDialog(
+                title = "Delete “${folder.name}”?",
+                body = if (folder.linkCount == 0) "This space is empty."
+                else "Its ${plural(folder.linkCount, "item")} will be deleted too, including uploaded files. This can't be undone.",
+                onDismiss = { pendingFolderDelete = null },
+                onConfirm = { vm.deleteFolder(folder) },
+            )
+        }
     }
 }
 
