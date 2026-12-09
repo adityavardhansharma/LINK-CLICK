@@ -2,38 +2,53 @@ package com.echolabs.linkclick.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Light palette is the web app's globals.css, verbatim.
-internal val Parchment = Color(0xFFF5F1E6)
-internal val Ink = Color(0xFF4A3F35)
-internal val Paper = Color(0xFFFFFCF5)
-internal val Copper = Color(0xFFA67C52)
-internal val CopperDeep = Color(0xFF735A3A)
-internal val Sand = Color(0xFFE2D8C3)
-internal val SandInk = Color(0xFF5C4D3F)
-internal val Linen = Color(0xFFECE5D8)
-internal val Umber = Color(0xFF7D6B56)
-internal val Wheat = Color(0xFFD4C8AA)
-internal val Rule = Color(0xFFDBD0BA)
-internal val Brick = Color(0xFFB54A35)
+// Flick: one confident colour per space, one action colour (Tomato), everything else ink.
 
-// Dark palette: same family, lit by lamplight.
-internal val NightBackground = Color(0xFF16120F)
-internal val NightSurface = Color(0xFF1F1A16)
-internal val NightSurfaceHigh = Color(0xFF2A231D)
-internal val NightSurfaceHighest = Color(0xFF342B24)
-internal val NightInk = Color(0xFFEFE6D6)
-internal val NightMuted = Color(0xFFB5A58F)
-internal val NightCopper = Color(0xFFD9A877)
-internal val NightRule = Color(0xFF3D332A)
-internal val NightBrick = Color(0xFFE8826B)
+internal val Ground = Color(0xFF0C0C0D)
+internal val Surface1 = Color(0xFF17171A)
+internal val Surface2 = Color(0xFF1E1E22)
+internal val Surface3 = Color(0xFF2A2A30)
+internal val InkWhite = Color(0xFFFFFFFF)
+internal val Muted = Color(0xFFA3A3A8)
+internal val Hairline = Color(0x14FFFFFF)
 
-/** Warm tints used to give each folder its own identity, picked by name hash. */
-internal val FolderTints = listOf(
-    Color(0xFFA67C52), // copper
-    Color(0xFF8D6E4C), // walnut
-    Color(0xFF6F7D5C), // olive
-    Color(0xFF9A5B45), // terracotta
-    Color(0xFF5E6E78), // slate
-    Color(0xFFB08A3E), // ochre
-    Color(0xFF7A5C73), // plum
-)
+/** The single action colour: Catch, +, Copied, slide to copy. Text on it is [TomatoInk]. */
+val Tomato = Color(0xFFFF4F2E)
+val TomatoInk = Color(0xFF140804)
+val Danger = Color(0xFFFF4D5E)
+
+/** Chalk: the light sheet surface used by bottom sheets. */
+val Chalk = Color(0xFFF3F1EB)
+val ChalkInk = Color(0xFF101114)
+val ChalkMuted = Color(0xFF5E6170)
+val ChalkLine = Color(0xFFE3E0D7)
+
+/**
+ * A space's colours. [base] fills its card, [light] is the same hue lit from the top-left,
+ * [ink] is text on the card, [deep] is the screen ground inside the space and [row] its item rows.
+ */
+data class SpacePalette(
+    val name: String,
+    val base: Color,
+    val light: Color,
+    val ink: Color,
+    val deep: Color,
+    val row: Color,
+) {
+    val isLight: Boolean get() = ink != InkWhite
+    /** Translucent fill for chips and pills on the card. */
+    val chip: Color get() = if (isLight) Color.White.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.14f)
+    val pill: Color get() = if (isLight) ink.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.18f)
+}
+
+val Cobalt = SpacePalette("Cobalt", Color(0xFF1F3FF0), Color(0xFF4F6BFF), InkWhite, Color(0xFF070A1C), Color(0xFF121735))
+val Butter = SpacePalette("Butter", Color(0xFFFFD43D), Color(0xFFFFEA94), Color(0xFF1C1604), Color(0xFF151103), Color(0xFF26200C))
+val Forest = SpacePalette("Forest", Color(0xFF0F5A43), Color(0xFF1F8A68), InkWhite, Color(0xFF04130E), Color(0xFF10251E))
+val Sky = SpacePalette("Sky", Color(0xFF6DBDFA), Color(0xFFB5E0FF), Color(0xFF06202E), Color(0xFF041119), Color(0xFF10212D))
+val ChalkSpace = SpacePalette("Chalk", Color(0xFFE6E2D8), Color(0xFFFFFFFF), Color(0xFF16140F), Color(0xFF111110), Color(0xFF1E1D1A))
+
+val SpacePalettes = listOf(Cobalt, Butter, Forest, Sky, ChalkSpace)
+
+/** Colour for file-type labels on white tiles. */
+internal val PdfRed = Color(0xFFE5372B)
+internal val SheetGreen = Color(0xFF14955F)
