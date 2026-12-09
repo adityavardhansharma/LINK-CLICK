@@ -59,6 +59,7 @@ A beautiful, mobile-first link management application built with Next.js, Convex
 NEXT_PUBLIC_CONVEX_URL=your_convex_deployment_url
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
 CLERK_SECRET_KEY=sk_...
+UPLOADTHING_TOKEN=...
 ```
 
 Pull the Clerk keys with `npx clerk env pull` (the project is linked with `npx clerk link`).
@@ -70,6 +71,14 @@ npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-app>.clerk.accounts.dev
 ```
 
 The Clerk instance needs a JWT template named `convex` with `"aud": "convex"`.
+
+File uploads use [UploadThing](https://uploadthing.com). Copy the app's token from the UploadThing
+dashboard (API Keys) into `.env.local` as `UPLOADTHING_TOKEN` (and into the Vercel project). Set the
+same token on the Convex deployment so deleting a file item also deletes the stored file:
+
+```bash
+npx convex env set UPLOADTHING_TOKEN <token>
+```
 
 ## Usage
 
