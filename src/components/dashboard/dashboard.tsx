@@ -13,6 +13,7 @@ import { SearchResults } from "./search-results";
 import { CreateFolderDialog } from "./create-folder-dialog";
 import { CreateLinkDialog } from "./create-link-dialog";
 import { Id } from "../../../convex/_generated/dataModel";
+import { ThemeSwitcher } from "@/components/catalog/theme-switcher";
 
 export function Dashboard() {
   const { user } = useUser();
@@ -134,6 +135,7 @@ export function Dashboard() {
                 
                 {/* Stats and Actions */}
                 <div className="flex items-center gap-6">
+                  <ThemeSwitcher />
                   {/* Stats Card */}
                   <div className="flex items-center gap-4 glass-effect px-4 py-3 rounded-xl bg-white/40 border border-border/30">
                     <div className="text-center">

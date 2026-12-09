@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexProvider } from "@/components/providers/convex-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { DEFAULT_THEME, themeInitScript } from "@/lib/themes";
 
 const display = Bricolage_Grotesque({
@@ -84,11 +85,13 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className={`min-h-screen bg-paper text-ink antialiased ${display.variable} ${catalog.variable}`}>
-        <ClerkProvider>
-          <ConvexProvider>
-            {children}
-          </ConvexProvider>
-        </ClerkProvider>
+        <ThemeProvider>
+          <ClerkProvider>
+            <ConvexProvider>
+              {children}
+            </ConvexProvider>
+          </ClerkProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
