@@ -26,8 +26,9 @@ android {
         applicationId = "com.echolabs.linkclick"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI passes -PversionName / -PversionCode; local builds default to 0.0.1.
+        versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 1
+        versionName = providers.gradleProperty("versionName").orNull ?: "0.0.1"
         buildConfigField("String", "CONVEX_URL", "\"$convexUrl\"")
         vectorDrawables { useSupportLibrary = true }
     }
