@@ -6,9 +6,10 @@ import { api } from "../../../convex/_generated/api";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Link as LinkIcon, X, Tag, Upload, File as FileIcon } from "lucide-react";
+import { Link as LinkIcon, X, Tag, Upload } from "lucide-react";
 import { cn, fileTitle, formatBytes, isValidUrl } from "@/lib/utils";
 import { useUploadThing } from "@/lib/uploadthing";
+import { ItemIcon } from "./item-icon";
 import { Id } from "../../../convex/_generated/dataModel";
 
 interface CreateLinkDialogProps {
@@ -223,7 +224,7 @@ export function CreateLinkDialog({ open, onOpenChange, defaultFolderId }: Create
                 />
                 {file ? (
                   <>
-                    <FileIcon className="h-8 w-8 text-primary" />
+                    <ItemIcon item={{ url: "", kind: "file", fileName: file.name, fileType: file.type }} size="md" />
                     <span className="text-sm font-medium break-all">{file.name}</span>
                     <span className="text-xs text-muted-foreground">
                       {formatBytes(file.size)} · click or drop to replace
