@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { catalogNumber } from "@/lib/utils";
 import { DrawerFront } from "@/components/catalog/drawer-front";
 import { IndexCard } from "@/components/catalog/index-card";
-import { FolderView } from "./folder-view";
+import { DrawerView } from "./drawer-view";
 import { SearchResults } from "./search-results";
 import { CreateFolderDialog } from "./create-folder-dialog";
 import { CreateLinkDialog, type Mode } from "./create-link-dialog";
@@ -20,6 +20,7 @@ interface IntakeState {
   mode: Mode;
   url?: string;
   file?: File | null;
+  folderId?: Id<"folders">;
 }
 
 export function Dashboard() {
@@ -50,7 +51,7 @@ export function Dashboard() {
     event.preventDefault();
     setDraggingFile(false);
     const file = event.dataTransfer.files[0];
-    if (file) setIntake({ mode: "file", file });
+    if (file) setIntake({ mode: "file", file, folderId: openFolderId ?? undefined });
   };
 
   const stats = {
@@ -79,7 +80,14 @@ export function Dashboard() {
         {searchTerm.trim() ? (
           <SearchResults results={searchResults || []} searchTerm={searchTerm} />
         ) : openFolder ? (
-          <FolderView folderId={openFolder._id} onBack={() => setOpenFolderId(null)} />
+          <DrawerView
+            folder={openFolder}
+            number={catalog.drawerNumbers.get(openFolder._id) ?? "··"}
+            items={catalog.itemsByFolder.get(openFolder._id) ?? []}
+            numbers={catalog.numbers}
+            onBack={() => setOpenFolderId(null)}
+            onAdd={() => setIntake({ mode: "link", folderId: openFolder._id })}
+          />
         ) : (
           <>
             <IntakeBar
@@ -175,6 +183,7 @@ export function Dashboard() {
           initialMode={intake.mode}
           initialUrl={intake.url}
           initialFile={intake.file}
+          defaultFolderId={intake.folderId}
         />
       )}
     </div>
