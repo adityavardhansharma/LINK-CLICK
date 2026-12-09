@@ -12,7 +12,7 @@ import { IndexCard } from "@/components/catalog/index-card";
 import { DrawerView } from "./drawer-view";
 import { SearchResults } from "./search-results";
 import { CreateFolderDialog } from "./create-folder-dialog";
-import { CreateLinkDialog, type Mode } from "./create-link-dialog";
+import { IntakeDialog, type Mode } from "./intake-dialog";
 import { SiteHeader } from "./site-header";
 import { IntakeBar } from "./intake-bar";
 
@@ -177,9 +177,8 @@ export function Dashboard() {
       <CreateFolderDialog open={showCreateFolder} onOpenChange={setShowCreateFolder} />
 
       {intake && (
-        <CreateLinkDialog
-          open
-          onOpenChange={(open) => !open && setIntake(null)}
+        <IntakeDialog
+          onClose={() => setIntake(null)}
           initialMode={intake.mode}
           initialUrl={intake.url}
           initialFile={intake.file}

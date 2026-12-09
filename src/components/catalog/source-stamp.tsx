@@ -45,11 +45,14 @@ export function FileStamp({
   fileType,
   size = "md",
   className,
+  inheritColor = false,
 }: {
   fileName?: string;
   fileType?: string;
   size?: keyof typeof SIZES;
   className?: string;
+  /** Use the surrounding text color, e.g. on the dark intake slot. */
+  inheritColor?: boolean;
 }) {
   const category = fileCategory(fileName, fileType);
   const ext = fileExtension(fileName);
@@ -63,7 +66,7 @@ export function FileStamp({
         SIZES[size].stamp,
         className
       )}
-      style={{ color: `var(--stamp-${category})`, borderColor: "currentColor", outlineColor: "currentColor" }}
+      style={{ color: inheritColor ? undefined : `var(--stamp-${category})`, borderColor: "currentColor", outlineColor: "currentColor" }}
     >
       {label}
     </span>
