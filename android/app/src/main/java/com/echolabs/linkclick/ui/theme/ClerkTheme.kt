@@ -4,34 +4,20 @@ import androidx.compose.ui.graphics.Color
 import com.clerk.api.ui.ClerkColors
 import com.clerk.api.ui.ClerkTheme
 
-/** Dresses Clerk's prebuilt sign-in screens in the app's parchment-and-copper palette. */
-val clerkTheme = ClerkTheme(
-    lightColors = ClerkColors(
-        primary = Copper,
-        primaryForeground = Color.White,
-        background = Parchment,
-        foreground = Ink,
-        mutedForeground = Umber,
-        input = Paper,
-        inputForeground = Ink,
-        border = Rule,
-        ring = Copper,
-        muted = Linen,
-        neutral = Umber,
-        danger = Brick,
-    ),
-    darkColors = ClerkColors(
-        primary = NightCopper,
-        primaryForeground = NightBackground,
-        background = NightBackground,
-        foreground = NightInk,
-        mutedForeground = NightMuted,
-        input = NightSurfaceHigh,
-        inputForeground = NightInk,
-        border = NightRule,
-        ring = NightCopper,
-        muted = NightSurface,
-        neutral = NightMuted,
-        danger = NightBrick,
-    ),
+private val flickClerkColors = ClerkColors(
+    primary = Tomato,
+    primaryForeground = TomatoInk,
+    background = Ground,
+    foreground = InkWhite,
+    mutedForeground = Muted,
+    input = Surface1,
+    inputForeground = InkWhite,
+    border = Color(0xFF2A2A30),
+    ring = Tomato,
+    muted = Surface1,
+    neutral = Muted,
+    danger = Danger,
 )
+
+/** Dresses Clerk's prebuilt sign-in screens in Flick's ink and tomato. */
+val clerkTheme = ClerkTheme(lightColors = flickClerkColors, darkColors = flickClerkColors)

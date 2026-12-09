@@ -1,6 +1,8 @@
 # LINK CLICK for Android
 
-Native Kotlin + Jetpack Compose app with the same features as the web app: Clerk sign-in, folders, links and uploaded files with keywords, search, plus Android extras (share-to-save from any app, copy/share/open in Custom Tabs, dark theme).
+Native Kotlin + Jetpack Compose app with the same features as the web app: Clerk sign-in, folders, links and uploaded files with keywords, search, plus Android extras (share-to-save from any app, copy/share/open in Custom Tabs).
+
+The UI is **Flick**, a mobile-only design: spaces are a stack of coloured cards, a catch island at the top offers the link on your clipboard, rows swipe right to copy (a tomato liquid follows the row) and left to move or delete, a long press opens an action ring, and items copy with slide-to-copy. Type is Funnel Display / Funnel Sans (SIL OFL, bundled in `res/font`). Uploading files from the phone isn't built yet; files uploaded on the web show up here.
 
 It talks directly to the same Convex deployment as the website, so data syncs live between both. There is no separate server.
 
@@ -16,6 +18,9 @@ cd android
 ```
 
 The Convex URL comes from `convex.url` in `gradle.properties` (production), overridable in `local.properties`, with `-Pconvex.url=…`, or the `CONVEX_URL` environment variable.
+
+
+CI: `.github/workflows/android.yml` runs the unit tests and builds a release APK (debug-signed, for sideloading) on every pull request that touches `android/`, using the `CONVEX_URL` repository variable. Run it by hand (Actions → Android APK → Run workflow) with a version such as `0.0.1`, and tick *release* to publish the APK as a GitHub pre-release.
 
 ## Auth (Clerk)
 

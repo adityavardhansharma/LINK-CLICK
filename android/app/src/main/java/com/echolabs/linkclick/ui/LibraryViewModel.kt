@@ -91,6 +91,16 @@ class LibraryViewModel(
         repository.deleteLink(link.id)
     }
 
+    /** Delete after the Undo window has passed; only a failure is reported (and [onFailure] restores the row). */
+    fun deleteLinkQuietly(link: Link, onFailure: () -> Unit) {
+        viewModelScope.launch {
+            runCatching { repository.deleteLink(link.id) }.onFailure {
+                onFailure()
+                _messages.send(it.userMessage())
+            }
+        }
+    }
+
     fun notify(message: String) {
         _messages.trySend(message)
     }

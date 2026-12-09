@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="parchment">#F5F1E6</color>
-    <color name="ink">#1C1713</color>
-    <color name="copper">#A67C52</color>
+    <color name="ink">#0C0C0D</color>
+    <color name="tomato">#FF4F2E</color>
     <color name="icon_background">#F5F1E6</color>
 
-    <style name="Theme.LinkClick" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/parchment</item>
+    <!-- Flick is dark by design, so there is no separate night theme. -->
+    <style name="Theme.LinkClick" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.LinkClick.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/parchment</item>
+        <item name="windowSplashScreenBackground">@color/ink</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.LinkClick</item>
     </style>

@@ -13,6 +13,9 @@ import com.echolabs.linkclick.ui.libraryState
 import com.echolabs.linkclick.ui.library.FolderScreen
 import com.echolabs.linkclick.ui.library.HomeScreen
 import com.echolabs.linkclick.ui.library.LibraryActions
+import com.echolabs.linkclick.ui.flick.DetailScreen
+import com.echolabs.linkclick.ui.flick.HoldRing
+import com.echolabs.linkclick.ui.theme.SpacePalettes
 import com.echolabs.linkclick.ui.theme.LinkClickTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
@@ -63,6 +66,14 @@ class ScreenshotTest {
 
     @Test fun emptyLibraryOffline() = shot("09_empty_offline") {
         HomeScreen(SampleData.user, libraryState(emptyList(), emptyList()), connected = false, actions = LibraryActions())
+    }
+
+    @Test fun detail() = shot("11_detail") {
+        DetailScreen(SampleData.links[3], "Engineering", SpacePalettes[2], {}, {}, {}, {}, {}, {})
+    }
+
+    @Test fun hold() = shot("12_hold") {
+        HoldRing(SampleData.links[0], "Design inspiration", SpacePalettes[0], {}, {}, {}, {}, {}, {})
     }
 
     @Test fun loading() = shot("10_loading") {

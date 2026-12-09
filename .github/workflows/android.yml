@@ -1,0 +1,84 @@
+name: Android APK
+
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [master]
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version name for the APK (e.g. 0.0.1)"
+        required: true
+        default: "0.0.1"
+      release:
+        description: "Publish a GitHub release with the APK"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    env:
+      # The Convex deployment the app talks to (repository variable, not a secret: it ships inside the APK).
+      CONVEX_URL: ${{ vars.CONVEX_URL }}
+      VERSION_NAME: ${{ inputs.version || '0.0.1' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check configuration
+        run: |
+          if [ -z "$CONVEX_URL" ]; then
+            echo "::error::Set the CONVEX_URL repository variable (Settings → Secrets and variables → Actions → Variables)."
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease -PversionName="$VERSION_NAME" -PversionCode="${{ github.run_number }}" --stacktrace
+
+      - name: Name the APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/link-click-$VERSION_NAME.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-click-${{ env.VERSION_NAME }}
+          path: android/dist/*.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-v$VERSION_NAME" "dist/link-click-$VERSION_NAME.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Link Click for Android $VERSION_NAME" \
+            --notes "Flick: the new mobile design. Debug-signed build for sideloading." \
+            --prerelease

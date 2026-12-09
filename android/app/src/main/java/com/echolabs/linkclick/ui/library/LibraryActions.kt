@@ -8,9 +8,17 @@ class LibraryActions(
     val onQuery: (String) -> Unit = {},
     val openFolder: (FolderSummary) -> Unit = {},
     val back: () -> Unit = {},
+    val openSearch: () -> Unit = {},
+    /** Full-screen item view (tap on a row). */
+    val openItem: (Link) -> Unit = {},
+    /** The page itself, in a Custom Tab. */
     val openLink: (Link) -> Unit = {},
     val copyLink: (Link) -> Unit = {},
-    val linkMenu: (Link) -> Unit = {},
+    /** Hold ring (long press). */
+    val holdItem: (Link) -> Unit = {},
+    val moveLink: (Link) -> Unit = {},
+    /** Deletes after a short Undo window. */
+    val deleteLink: (Link) -> Unit = {},
     val addLink: (folderId: String?) -> Unit = {},
     val newFolder: () -> Unit = {},
     val renameFolder: (FolderSummary) -> Unit = {},
