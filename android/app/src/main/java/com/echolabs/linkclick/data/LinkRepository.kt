@@ -21,6 +21,9 @@ interface LinkRepository {
     suspend fun createLink(draft: LinkDraft)
     suspend fun updateLink(linkId: String, draft: LinkDraft)
     suspend fun deleteLink(linkId: String)
+
+    /** Saves an uploaded file as an item whose link is its UploadThing URL (links:createFileLink). */
+    suspend fun createFileLink(title: String, folderId: String, file: UploadedFile)
 }
 
 data class LinkDraft(

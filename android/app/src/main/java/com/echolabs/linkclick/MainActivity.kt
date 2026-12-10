@@ -1,6 +1,8 @@
 package com.echolabs.linkclick
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -47,10 +49,21 @@ class MainActivity : ComponentActivity() {
 
     private fun receiveShare(intent: Intent?) {
         if (intent?.action != Intent.ACTION_SEND) return
+        // A shared file (a photo, a PDF…) is uploaded; shared text is saved as a link.
+        val stream = streamOf(intent)
+        if (stream != null) {
+            app.sharedFileInbox.value = stream
+            return
+        }
         val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
         val url = extractUrl(text) ?: normalizeUrl(text) ?: return
         val title = intent.getStringExtra(Intent.EXTRA_SUBJECT)
             ?: text.replace(url, "").trim().takeIf { it.isNotBlank() && it.length < 140 }
         app.sharedLinkInbox.value = SharedLink(url, title)
     }
+
+    @Suppress("DEPRECATION")
+    private fun streamOf(intent: Intent): Uri? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        else intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
 }

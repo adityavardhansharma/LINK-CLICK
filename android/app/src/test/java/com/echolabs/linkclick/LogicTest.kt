@@ -1,6 +1,7 @@
 package com.echolabs.linkclick
 
 import com.echolabs.linkclick.data.SessionState
+import com.echolabs.linkclick.data.UploadManager
 import com.echolabs.linkclick.data.displayName
 import com.echolabs.linkclick.data.sessionState
 import com.echolabs.linkclick.data.userMessage
@@ -34,6 +35,12 @@ class LogicTest {
         assertEquals(FileCategory.Other, fileCategory("data.bin", "application/octet-stream"))
         assertEquals("1.5 KB", formatBytes(1536.0))
         assertEquals("12 MB", formatBytes(12.0 * 1024 * 1024))
+    }
+
+    @Test fun titlesUploadsFromFileNames() {
+        assertEquals("Brand guidelines 2025", UploadManager.titleFor("Brand guidelines 2025.pdf"))
+        assertEquals("archive.tar", UploadManager.titleFor("archive.tar.gz"))
+        assertEquals(".env", UploadManager.titleFor(".env"))
     }
 
     @Test fun extractsSharedUrl() {

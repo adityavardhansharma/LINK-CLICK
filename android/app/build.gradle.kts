@@ -17,6 +17,13 @@ val convexUrl: String = (
         ?: providers.gradleProperty("convex.url").orNull
         ?: ""
     ).trim()
+// The website that serves /api/uploadthing; the app uploads files through it.
+val webUrl: String = (
+    localProps.getProperty("web.url")
+        ?: System.getenv("WEB_URL")?.takeIf { it.isNotBlank() }
+        ?: providers.gradleProperty("web.url").orNull
+        ?: "https://link-click-adityavardhansharmas-projects.vercel.app"
+    ).trim()
 
 android {
     namespace = "com.echolabs.linkclick"
@@ -30,6 +37,7 @@ android {
         versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 1
         versionName = providers.gradleProperty("versionName").orNull ?: "0.0.1"
         buildConfigField("String", "CONVEX_URL", "\"$convexUrl\"")
+        buildConfigField("String", "WEB_URL", "\"$webUrl\"")
         vectorDrawables { useSupportLibrary = true }
     }
 

@@ -37,6 +37,8 @@ jobs:
     env:
       # The Convex deployment the app talks to (repository variable, not a secret: it ships inside the APK).
       CONVEX_URL: ${{ vars.CONVEX_URL }}
+      # The website the app uploads files through (optional; defaults to production in build.gradle.kts).
+      WEB_URL: ${{ vars.WEB_URL }}
       VERSION_NAME: ${{ inputs.version || '0.0.1' }}
     steps:
       - uses: actions/checkout@v4

@@ -67,6 +67,25 @@ class ConvexLinkRepository(
         client.mutation("links:deleteLink", mapOf("linkId" to linkId))
     }
 
+    override suspend fun createFileLink(title: String, folderId: String, file: UploadedFile) = io {
+        client.mutation<String>(
+            "links:createFileLink",
+            mapOf(
+                "title" to title,
+                "folderId" to folderId,
+                "file" to mapOf(
+                    "key" to file.key,
+                    "url" to file.url,
+                    "name" to file.name,
+                    // Convex v.number() is a float64; a Kotlin Long would be sent as an int64.
+                    "size" to file.size.toDouble(),
+                    "type" to file.type,
+                ),
+            ),
+        )
+        Unit
+    }
+
     /**
      * Subscribes only once Convex has accepted the Clerk token. Subscribing earlier would run the
      * query anonymously and flash an empty library. If auth drops, the last result stays on screen.

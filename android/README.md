@@ -2,7 +2,7 @@
 
 Native Kotlin + Jetpack Compose app with the same features as the web app: Clerk sign-in, folders, links and uploaded files with keywords, search, plus Android extras (share-to-save from any app, copy/share/open in Custom Tabs).
 
-The UI is **Flick**, a mobile-only design: spaces are a stack of coloured cards, a catch island at the top offers the link on your clipboard, rows swipe right to copy (a tomato liquid follows the row) and left to move or delete, a long press opens an action ring, and items copy with slide-to-copy. Type is Funnel Display / Funnel Sans (SIL OFL, bundled in `res/font`). Uploading files from the phone isn't built yet; files uploaded on the web show up here.
+The UI is **Flick**, a mobile-only design: spaces are a stack of coloured cards, a catch island at the top offers the link on your clipboard, rows swipe right to copy (a tomato liquid follows the row) and left to move or delete, a long press opens an action ring, and items copy with slide-to-copy. Type is Funnel Display / Funnel Sans (SIL OFL, bundled in `res/font`). Photos and files (up to 64 MB) upload from the add sheet's Photos and Files tiles, or by sharing them to Link Click from any app. They go through the website's `/api/uploadthing` route (the same UploadThing endpoint the web app uses, signed in with the Clerk session token), so set `web.url` in `local.properties` (or `WEB_URL` in CI) when testing against a different deployment; it defaults to the production site.
 
 It talks directly to the same Convex deployment as the website, so data syncs live between both. There is no separate server.
 

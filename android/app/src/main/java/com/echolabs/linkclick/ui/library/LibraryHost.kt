@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedContent
@@ -52,6 +55,7 @@ import com.echolabs.linkclick.SharedLink
 import com.echolabs.linkclick.data.Link
 import com.echolabs.linkclick.data.LinkDraft
 import com.echolabs.linkclick.data.LinkRepository
+import com.echolabs.linkclick.data.UploadManager
 import com.echolabs.linkclick.data.User
 import com.echolabs.linkclick.ui.FolderSummary
 import com.echolabs.linkclick.ui.LibraryViewModel
@@ -61,6 +65,7 @@ import com.echolabs.linkclick.ui.flick.CatchState
 import com.echolabs.linkclick.ui.flick.DetailScreen
 import com.echolabs.linkclick.ui.flick.FlickToastHost
 import com.echolabs.linkclick.ui.flick.HoldRing
+import com.echolabs.linkclick.ui.flick.UploadIsland
 import com.echolabs.linkclick.ui.flick.Motion
 import com.echolabs.linkclick.ui.theme.LocalSpacePalettes
 import com.echolabs.linkclick.ui.theme.paletteFor
@@ -82,6 +87,8 @@ fun LibraryHost(
     user: User,
     repository: LinkRepository,
     sharedInbox: MutableStateFlow<SharedLink?>,
+    uploads: UploadManager,
+    sharedFiles: MutableStateFlow<Uri?>,
     onSignOut: () -> Unit,
 ) {
     val vm: LibraryViewModel = viewModel(
@@ -91,6 +98,8 @@ fun LibraryHost(
     val rawState by vm.state.collectAsStateWithLifecycle()
     val connected by vm.isConnected.collectAsStateWithLifecycle()
     val shared by sharedInbox.collectAsStateWithLifecycle()
+    val sharedFile by sharedFiles.collectAsStateWithLifecycle()
+    val upload by uploads.state.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -166,6 +175,40 @@ fun LibraryHost(
     }
 
     fun currentSpaceId(): String? = openFolderId ?: frontId ?: state.folders.firstOrNull()?.id
+
+    // Where the next picked file goes: the space chosen in the add sheet.
+    var uploadSpaceId by remember { mutableStateOf<String?>(null) }
+    fun startUpload(uri: Uri, spaceId: String?) {
+        val target = spaceId ?: currentSpaceId() ?: run { folderDialog = FolderDialog(null); return }
+        val file = uploads.describe(uri)
+        if (file == null) {
+            scope.launch { snackbar.showSnackbar("Couldn’t read that file") }
+            return
+        }
+        add = null
+        uploads.start(file, target, state.folder(target)?.name ?: "your space")
+    }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) startUpload(uri, uploadSpaceId)
+    }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) startUpload(uri, uploadSpaceId)
+    }
+
+    // Files shared from other apps upload into the space you're in.
+    LaunchedEffect(sharedFile, state.loaded) {
+        val incoming = sharedFile ?: return@LaunchedEffect
+        if (!state.loaded) return@LaunchedEffect
+        sharedFiles.value = null
+        when {
+            state.folders.isEmpty() -> {
+                snackbar.showSnackbar("Make a space first, then share again")
+                folderDialog = FolderDialog(null)
+            }
+            uploads.busy -> snackbar.showSnackbar("Another file is still uploading")
+            else -> startUpload(incoming, currentSpaceId())
+        }
+    }
 
     val actions = LibraryActions(
         onQuery = vm::setQuery,
@@ -269,8 +312,22 @@ fun LibraryHost(
                 )
             }
 
+            UploadIsland(
+                state = upload,
+                onCopy = { url ->
+                    clipboard.setText(AnnotatedString(url))
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    dismissedClips = (dismissedClips + url).takeLast(20)
+                    uploads.dismiss()
+                    scope.launch { snackbar.showSnackbar("File link copied") }
+                },
+                onDismiss = uploads::dismiss,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp),
+            )
+
             CatchIsland(
-                state = island,
+                // The upload has the island while it runs.
+                state = if (upload != null) null else island,
                 onCatch = {
                     val ready = island as? CatchState.Ready ?: return@CatchIsland
                     val spaceId = currentSpaceId()
@@ -311,6 +368,15 @@ fun LibraryHost(
                 initialTitle = request.title,
                 onDismiss = { add = null },
                 onNewSpace = { add = null; folderDialog = FolderDialog(null) },
+                onPickPhotos = { spaceId ->
+                    uploadSpaceId = spaceId
+                    photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                },
+                onPickFile = { spaceId ->
+                    uploadSpaceId = spaceId
+                    filePicker.launch(arrayOf("*/*"))
+                },
+                uploading = uploads.busy,
                 onSave = { draft ->
                     vm.saveLink(null, draft).onSuccess {
                         dismissedClips = (dismissedClips + draft.url).takeLast(20)
