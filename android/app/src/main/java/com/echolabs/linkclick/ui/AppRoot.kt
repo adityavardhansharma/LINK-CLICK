@@ -39,6 +39,8 @@ fun LinkClickRoot(app: LinkClickApp, sessionVm: SessionViewModel) {
                 user = state.user,
                 repository = app.repository,
                 sharedInbox = app.sharedLinkInbox,
+                uploads = app.uploads,
+                sharedFiles = app.sharedFileInbox,
                 onSignOut = sessionVm::signOut,
             )
         }

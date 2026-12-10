@@ -6,6 +6,9 @@ import com.echolabs.linkclick.data.ClerkConvexAuthProvider
 import com.echolabs.linkclick.data.ClerkSession
 import com.echolabs.linkclick.data.ConvexLinkRepository
 import com.echolabs.linkclick.data.LinkRepository
+import com.echolabs.linkclick.data.UploadManager
+import com.echolabs.linkclick.data.UploadThingClient
+import android.net.Uri
 import com.echolabs.linkclick.ui.theme.clerkTheme
 import dev.convex.android.ConvexClientWithAuth
 import kotlinx.coroutines.CoroutineScope
@@ -34,8 +37,15 @@ class LinkClickApp : Application() {
         ConvexLinkRepository(convex, session.convexAuthenticated, appScope)
     }
 
+    val uploads: UploadManager by lazy {
+        UploadManager(UploadThingClient(BuildConfig.WEB_URL, contentResolver), repository, contentResolver, appScope)
+    }
+
     /** A URL shared into the app from another app, waiting to be saved. */
     val sharedLinkInbox = MutableStateFlow<SharedLink?>(null)
+
+    /** A file (photo, PDF, …) shared into the app from another app, waiting to be uploaded. */
+    val sharedFileInbox = MutableStateFlow<Uri?>(null)
 }
 
 data class SharedLink(val url: String, val title: String?)

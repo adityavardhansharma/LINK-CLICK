@@ -25,6 +25,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +57,8 @@ import com.echolabs.linkclick.data.LinkDraft
 import com.echolabs.linkclick.ui.FolderSummary
 import com.echolabs.linkclick.ui.components.Favicon
 import com.echolabs.linkclick.ui.theme.Chalk
+import com.echolabs.linkclick.ui.theme.Cobalt
+import com.echolabs.linkclick.ui.theme.Forest
 import com.echolabs.linkclick.ui.theme.ChalkInk
 import com.echolabs.linkclick.ui.theme.ChalkLine
 import com.echolabs.linkclick.ui.theme.ChalkMuted
@@ -83,6 +87,10 @@ fun AddSheet(
     onDismiss: () -> Unit,
     onNewSpace: () -> Unit,
     onSave: suspend (LinkDraft) -> Result<Unit>,
+    /** Open the photo picker / file picker; the upload goes into the chosen space. */
+    onPickPhotos: (spaceId: String) -> Unit = {},
+    onPickFile: (spaceId: String) -> Unit = {},
+    uploading: Boolean = false,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -191,6 +199,25 @@ fun AddSheet(
                 }
             }
 
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                UploadTile(
+                    label = "Photos",
+                    icon = Icons.Rounded.Image,
+                    container = Cobalt.base,
+                    content = Cobalt.ink,
+                    enabled = !uploading,
+                    modifier = Modifier.weight(1f),
+                ) { spaceId?.let(onPickPhotos) ?: run { error = "Make a space first." } }
+                UploadTile(
+                    label = "Files",
+                    icon = Icons.Rounded.Description,
+                    container = Forest.base,
+                    content = Forest.ink,
+                    enabled = !uploading,
+                    modifier = Modifier.weight(1f),
+                ) { spaceId?.let(onPickFile) ?: run { error = "Make a space first." } }
+            }
+
             SheetField(
                 value = url,
                 onValueChange = { url = it; error = null },
@@ -224,7 +251,7 @@ fun AddSheet(
             }
 
             Text(
-                "Uploading files from the phone is coming soon. Files uploaded on the web show up here.",
+                if (uploading) "A file is uploading — you can add another when it’s done." else "Photos and files up to 64 MB. They upload in the background and land in the space you picked.",
                 style = MaterialTheme.typography.bodySmall,
                 color = ChalkMuted,
                 modifier = Modifier.padding(horizontal = 6.dp),
@@ -270,5 +297,29 @@ private fun SheetField(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+@Composable
+private fun UploadTile(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    container: Color,
+    content: Color,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier
+            .height(112.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(if (enabled) container else container.copy(alpha = 0.4f))
+            .press(onClick, enabled = enabled, label = "Upload from $label")
+            .padding(14.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Icon(icon, null, tint = content, modifier = Modifier.size(26.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = content)
     }
 }
